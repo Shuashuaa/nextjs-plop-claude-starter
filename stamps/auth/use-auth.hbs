@@ -1,0 +1,35 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { getCurrentUser, fetchUserAttributes } from 'aws-amplify/auth';
+import { useRouter } from 'next/navigation';
+
+type AuthUser = { username: string; userId: string; name: string };
+
+export function useAuthGuard(required: boolean) {
+  const router = useRouter();
+  const [user, setUser] = useState<AuthUser | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    getCurrentUser()
+      .then(async ({ username, userId }) => {
+        if (!required) {
+          router.replace('/');
+        } else {
+          const attrs = await fetchUserAttributes();
+          setUser({ username, userId, name: attrs.name ?? username });
+          setLoading(false);
+        }
+      })
+      .catch(() => {
+        if (required) {
+          router.replace('/login');
+        } else {
+          setLoading(false);
+        }
+      });
+  }, [router, required]);
+
+  return { user, loading };
+}

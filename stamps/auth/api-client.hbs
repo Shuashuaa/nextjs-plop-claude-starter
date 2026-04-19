@@ -1,0 +1,32 @@
+import wretch from "wretch";
+import QueryStringAddon from "wretch/addons/queryString";
+
+export const api = wretch(process.env.NEXT_PUBLIC_API_URL ?? "")
+  .addon(QueryStringAddon)
+  .middlewares([
+    // Auth: attach Amplify Cognito idToken to every request
+    (next) => async (url, opts) => {
+      let token: string | undefined;
+      try {
+        const { fetchAuthSession } = await import("aws-amplify/auth");
+        const session = await fetchAuthSession();
+        token = session.tokens?.idToken?.toString();
+      } catch {}
+      return next(url, {
+        ...opts,
+        headers: {
+          ...opts.headers,
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+      });
+    },
+
+    // Reactive 401 handler: redirect to /login
+    (next) => (url, opts) =>
+      next(url, opts).catch((error: { status?: number }) => {
+        if (error?.status === 401 && typeof window !== "undefined") {
+          window.location.href = "/login";
+        }
+        throw error;
+      }),
+  ]);

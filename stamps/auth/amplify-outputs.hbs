@@ -1,0 +1,25 @@
+const amplifyOutputs = {
+  auth: {
+    user_pool_id: process.env.NEXT_PUBLIC_USER_POOL_ID!,
+    aws_region: process.env.NEXT_PUBLIC_AWS_REGION!,
+    user_pool_client_id: process.env.NEXT_PUBLIC_USER_POOL_CLIENT_ID!,
+    identity_pool_id: process.env.NEXT_PUBLIC_IDENTITY_POOL_ID!,
+    mfa_methods: [] as string[],
+    standard_required_attributes: ['email'] as string[],
+    username_attributes: ['email'] as string[],
+    user_verification_types: ['email'] as string[],
+    groups: [] as string[],
+    mfa_configuration: 'NONE',
+    password_policy: {
+      min_length: 8,
+      require_lowercase: true,
+      require_numbers: true,
+      require_symbols: true,
+      require_uppercase: true,
+    },
+    unauthenticated_identities_enabled: true,
+  },
+  version: '1.4',
+};
+
+export default amplifyOutputs;
