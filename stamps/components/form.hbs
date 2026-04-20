@@ -1,0 +1,65 @@
+"use client";
+
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useState } from "react";
+import { Create{{pascalCase name}}Schema, type Create{{pascalCase name}}Input } from "@/features/{{camelCase name}}";
+import {
+  inputClass,
+  labelClass,
+  fieldErrorClass,
+  serverErrorClass,
+  buttonClass,
+} from "@/components/ui";
+
+// Next steps:
+// 1. Run "Resource" generator for "{{name}}" if you haven't already.
+// 2. Update {{camelCase name}}.schema.ts to match the fields below.
+
+interface {{pascalCase name}}FormProps {
+  onSubmit: (data: Create{{pascalCase name}}Input) => Promise<void>;
+  defaultValues?: Partial<Create{{pascalCase name}}Input>;
+}
+
+export const {{pascalCase name}}Form = ({ onSubmit, defaultValues }: {{pascalCase name}}FormProps) => {
+  const [serverError, setServerError] = useState<string | null>(null);
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<Create{{pascalCase name}}Input>({
+    resolver: zodResolver(Create{{pascalCase name}}Schema),
+    defaultValues,
+  });
+
+  const handleFormSubmit = async (data: Create{{pascalCase name}}Input) => {
+    try {
+      setServerError(null);
+      await onSubmit(data);
+    } catch {
+      setServerError("Something went wrong. Please try again.");
+    }
+  };
+
+  return (
+    <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-4">
+      {serverError && <p className={serverErrorClass}>{serverError}</p>}
+
+      <div>
+        <label className={labelClass}>Name *</label>
+        <input
+          type="text"
+          aria-required
+          className={inputClass}
+          {...register("name")}
+        />
+        {errors.name && <p className={fieldErrorClass}>{errors.name.message}</p>}
+      </div>
+
+      <button type="submit" disabled={isSubmitting} className={buttonClass}>
+        {isSubmitting ? "Saving..." : "Save"}
+      </button>
+    </form>
+  );
+};
