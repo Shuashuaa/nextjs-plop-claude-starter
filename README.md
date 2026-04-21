@@ -1,6 +1,6 @@
 # NextJS Starter — with Codegen
 
-Next.js 15 SaaS/admin boilerplate with built-in code generation via Plop. Scaffold full feature modules (schema + service + hooks + UI) with a single command.
+Next.js 16 SaaS/admin boilerplate with built-in code generation via Plop. Scaffold full feature modules (schema + service + hooks + UI) with a single command.
 
 ## Plop Generators
 
@@ -16,12 +16,12 @@ Next.js 15 SaaS/admin boilerplate with built-in code generation via Plop. Scaffo
 
 | Layer | Tech |
 |---|---|
-| Framework | Next.js 15 (App Router) + React 19 |
+| Framework | Next.js 16 (App Router, Turbopack) + React 19 |
 | Data fetching | TanStack Query v5 + Wretch |
 | Forms | React Hook Form + Zod |
 | Styling | Tailwind CSS + tailwind-merge |
 | Codegen | Plop + Handlebars |
-| Auth | AWS Amplify v6 + Cognito |
+| Auth | AWS Amplify v6 + Cognito (opt-in via `auth` generator) |
 
 ---
 
@@ -128,19 +128,16 @@ Creates 4 files:
 ```
 src/
 ├── app/                  # Next.js App Router pages & layouts
-│   ├── (auth)/login/     # Public auth route
 │   ├── layout.tsx
 │   ├── page.tsx
 │   └── providers.tsx     # TanStack Query provider
 ├── components/
 │   └── ui/index.ts       # Shared Tailwind class constants
 ├── features/             # Feature modules (generated here)
-├── hooks/                # Custom React hooks
-├── lib/
-│   ├── api/              # Wretch HTTP client + auth middleware
-│   ├── tanstack-query/   # Query client config (60s stale, 2 retries)
-│   └── utils/            # cn() class merger
-└── middleware.ts          # Auth redirect (blocks unauthenticated routes)
+└── lib/
+    ├── api/              # Wretch HTTP client (localStorage token by default)
+    ├── tanstack-query/   # Query client config (60s stale, 2 retries)
+    └── utils/            # cn() class merger
 
 stamps/                   # Plop Handlebars templates
 ├── api-service/
@@ -163,7 +160,7 @@ stamps/                   # Plop Handlebars templates
 
 ## Authentication
 
-Amplify v6 + Cognito. Run `npm run plop` → `Auth` to scaffold.
+Not bundled by default. Run `npm run plop` → `Auth` to scaffold Amplify v6 + Cognito. Once scaffolded:
 
 - `useAuthGuard(true)` — protected route, redirects to `/login` if unauthenticated
 - `useAuthGuard(false)` — public route, redirects to `/` if already signed in
@@ -177,7 +174,7 @@ Amplify v6 + Cognito. Run `npm run plop` → `Auth` to scaffold.
 Wretch instance pre-configured with:
 - Base URL from `NEXT_PUBLIC_API_URL`
 - Query string addon
-- Auth middleware (auto Bearer token)
+- Auth middleware (Bearer token from `localStorage` by default; `auth` generator swaps it to Amplify `fetchAuthSession`)
 - 401 logout handler
 
 ```ts
