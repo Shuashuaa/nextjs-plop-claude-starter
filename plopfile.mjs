@@ -119,9 +119,9 @@ export default function (plop) {
   });
 
   // ─── Table ───────────────────────────────────────────────────────────────────
-  // Creates: TanStack Query list table component in src/components/
+  // Creates: plain HTML list table (TanStack Query fetch) in src/components/
   plop.setGenerator("Table", {
-    description: "TanStack Query list table component",
+    description: "Plain HTML list table — simple display (TanStack Query fetch)",
     prompts: [
       {
         type: "input",
@@ -134,6 +134,26 @@ export default function (plop) {
         type: "add",
         path: "src/components/{{pascalCase name}}Table.tsx",
         templateFile: "stamps/components/table.hbs",
+      },
+    ],
+  });
+
+  // ─── DataTable ─────────────────────────────────────────────────────────────
+  // Creates: TanStack Table component (sort + filter + pagination) in src/components/
+  plop.setGenerator("DataTable", {
+    description: "TanStack Table component with sort, filter & pagination",
+    prompts: [
+      {
+        type: "input",
+        name: "name",
+        message: "Resource name (e.g. User)?",
+      },
+    ],
+    actions: [
+      {
+        type: "add",
+        path: "src/components/{{pascalCase name}}DataTable.tsx",
+        templateFile: "stamps/components/data-table.hbs",
       },
     ],
   });
