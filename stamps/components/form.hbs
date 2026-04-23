@@ -12,6 +12,15 @@ import {
   buttonClass,
 } from "@/components/ui";
 
+/**
+ * [AI GUARDRAIL DIRECTIVE]
+ * 1. DO NOT change the component signature, RHF setup, or handleFormSubmit logic.
+ * 2. Validation comes from Create{{pascalCase name}}Schema via zodResolver — edit the
+ *    schema first, then add matching inputs inside the AI GENERATION ZONE.
+ * 3. Register every input with {...register("fieldName")} using exact schema keys.
+ * 4. Reuse inputClass/labelClass/fieldErrorClass — DO NOT inline new styles.
+ */
+
 // Next steps:
 // 1. Run "Resource" generator for "{{name}}" if you haven't already.
 // 2. Update {{camelCase name}}.schema.ts to match the fields below.
@@ -46,6 +55,11 @@ export const {{pascalCase name}}Form = ({ onSubmit, defaultValues }: {{pascalCas
     <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-4">
       {serverError && <p className={serverErrorClass}>{serverError}</p>}
 
+      {/* ====================================================================
+        * AI GENERATION ZONE: One <div> block per schema field below.
+        * @AI_TASK: Mirror this block for each Create{{pascalCase name}}Schema field.
+        *           Keep register() keys identical to schema keys.
+        * ==================================================================== */}
       <div>
         <label className={labelClass}>Name *</label>
         <input
@@ -56,6 +70,7 @@ export const {{pascalCase name}}Form = ({ onSubmit, defaultValues }: {{pascalCas
         />
         {errors.name && <p className={fieldErrorClass}>{errors.name.message}</p>}
       </div>
+      {/* ===================== END AI GENERATION ZONE ===================== */}
 
       <button type="submit" disabled={isSubmitting} className={buttonClass}>
         {isSubmitting ? "Saving..." : "Save"}

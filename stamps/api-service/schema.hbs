@@ -1,8 +1,25 @@
+/**
+ * @file {{camelCase name}}.schema.ts
+ * @description Zod schema + inferred types for the {{pascalCase name}} resource.
+ *
+ * [AI GUARDRAIL DIRECTIVE]
+ * 1. ONLY edit fields inside the AI GENERATION ZONE below.
+ * 2. DO NOT rename {{pascalCase name}}Schema or alter the Create/Update derivations — the
+ *    service, hooks, form, and table all import these exact names.
+ * 3. Keep `id`. Keep `createdAt`/`updatedAt` server-managed and `.optional()`.
+ * 4. Use plain Zod primitives. DO NOT import external types or global state.
+ */
 import { z } from "zod";
 
 export const {{pascalCase name}}Schema = z.object({
   id: z.string(),
+  /* ========================================================================
+   * AI GENERATION ZONE: Define the resource fields below.
+   * @AI_TASK: Replace/extend `name` with the real fields for {{pascalCase name}}.
+   *           Use .min()/.email()/.optional() etc. with user-facing messages.
+   * ======================================================================== */
   name: z.string().min(1, "Name is required"),
+  /* ===================== END AI GENERATION ZONE ========================== */
   createdAt: z.string().datetime().optional(),
   updatedAt: z.string().datetime().optional(),
 });

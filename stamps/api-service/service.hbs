@@ -1,3 +1,14 @@
+/**
+ * @file {{camelCase name}}.service.ts
+ * @description HTTP service for the {{pascalCase name}} resource (wretch + Zod).
+ *
+ * [AI GUARDRAIL DIRECTIVE]
+ * 1. DO NOT change the names, signatures, or return types of the CRUD methods
+ *    below — the hooks in use{{pascalCase name}}.ts call them by exact name.
+ * 2. ALWAYS parse responses with the Zod schema (never return raw `data`).
+ * 3. Use the shared `api` client only. DO NOT import fetch/axios or global state.
+ * 4. Add NEW custom methods only inside the AI GENERATION ZONE.
+ */
 import { api } from "@/lib/api";
 import { z } from "zod";
 import {
@@ -31,4 +42,11 @@ export const {{camelCase name}}Service = {
   delete: async (id: string): Promise<void> => {
     await api.url(`/{{pluralize (kebabCase name)}}/${id}`).delete().res();
   },
+
+  /* ========================================================================
+   * AI GENERATION ZONE: Add custom {{pascalCase name}} service methods below.
+   * @AI_TASK: Mirror the CRUD pattern — call via `api`, parse with a Zod schema,
+   *           return typed data. DO NOT edit the methods above.
+   * ======================================================================== */
+  /* ===================== END AI GENERATION ZONE ========================== */
 };

@@ -1,3 +1,13 @@
+/**
+ * @file use{{pascalCase name}}.ts
+ * @description TanStack Query hooks for the {{pascalCase name}} resource.
+ *
+ * [AI GUARDRAIL DIRECTIVE]
+ * 1. DO NOT rename the exported hooks or change their queryKey shape — keys must
+ *    stay consistent so invalidation works ([resource] / [resource, id]).
+ * 2. Call {{camelCase name}}Service methods only. DO NOT fetch directly here.
+ * 3. Add NEW hooks only inside the AI GENERATION ZONE at the bottom.
+ */
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { {{camelCase name}}Service } from "./{{camelCase name}}.service";
 import { type Create{{pascalCase name}}Input, type Update{{pascalCase name}}Input } from "./{{camelCase name}}.schema";
@@ -49,3 +59,10 @@ export const useDelete{{pascalCase name}} = () => {
     },
   });
 };
+
+/* ==========================================================================
+ * AI GENERATION ZONE: Add custom {{pascalCase name}} hooks below.
+ * @AI_TASK: Wrap a custom {{camelCase name}}Service method in useQuery/useMutation.
+ *           Reuse the existing queryKeys above and invalidate them on success.
+ * ========================================================================== */
+/* ===================== END AI GENERATION ZONE ============================ */

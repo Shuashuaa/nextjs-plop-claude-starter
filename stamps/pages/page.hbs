@@ -1,3 +1,10 @@
+/**
+ * [AI GUARDRAIL DIRECTIVE]
+ * 1. Keep this a thin server component — DO NOT add "use client" or data fetching.
+ * 2. Compose existing components (e.g. {{pascalCase name}}Table). Put interactive logic
+ *    in client components, not here.
+ * 3. Add page-level UI (actions, filters) only in the AI GENERATION ZONE.
+ */
 import { {{pascalCase name}}Table } from "@/components/{{pascalCase name}}Table";
 
 export default function {{pascalCase name}}Page() {
@@ -8,6 +15,8 @@ export default function {{pascalCase name}}Page() {
           <h1 className="text-xl font-bold text-slate-900">{{titleCase (pluralize name)}}</h1>
           <p className="text-sm text-slate-500">Manage {{lowerCase (pluralize name)}}</p>
         </div>
+        {/* AI GENERATION ZONE: @AI_TASK page-level actions (e.g. "New" button). */}
+        {/* END AI GENERATION ZONE */}
       </div>
       <{{pascalCase name}}Table />
     </main>
