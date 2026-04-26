@@ -7,7 +7,9 @@
       "Skill(superpowers:writing-plans:*)",
       "Skill(superpowers:subagent-driven-development)",
       "Skill(superpowers:subagent-driven-development:*)",
-      "Bash(npx @next/codemod@latest upgrade latest)"
+      "Bash(npx @next/codemod@latest upgrade latest)",
+      "Skill(superpowers:systematic-debugging)",
+      "Skill(superpowers:systematic-debugging:*)"
     ]
   }
 }
