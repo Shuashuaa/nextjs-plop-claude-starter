@@ -62,6 +62,57 @@ export default function (plop) {
     return "Setup instructions printed.";
   });
 
+  // ─── Custom Action: Feature Next-Steps Notes ─────────────────────────────────
+  plop.setActionType("printFeatureNextSteps", function (answers, _config, _plop) {
+    const pascal = plop.getHelper("pascalCase")(answers.name);
+    const camel = plop.getHelper("camelCase")(answers.name);
+    const kebab = plop.getHelper("kebabCase")(answers.name);
+    const tableFile =
+      answers.table === "datatable"
+        ? `src/components/${pascal}DataTable.tsx`
+        : answers.table === "table"
+          ? `src/components/${pascal}Table.tsx`
+          : null;
+
+    const msg = `
+╔══════════════════════════════════════════════════════════════╗
+║  ${pascal} scaffolded. Fill the AI GENERATION ZONES — in order: ║
+╚══════════════════════════════════════════════════════════════╝
+
+  1. Fields — define the real resource shape:
+       src/features/${camel}/${camel}.schema.ts   (replace placeholder \`name\`)
+       src/components/${pascal}Form.tsx            (inputs)${
+         tableFile ? `\n       ${tableFile}            (columns)` : ""
+       }
+
+  2. Wiring — match the service to the REAL backend (ZONE: wiring):
+       src/features/${camel}/${camel}.service.ts
+       - Set each ROUTES path to the real endpoint.
+       - Set UPDATE_METHOD to "put" or "patch".
+       - Adjust unwrapItem/unwrapList keys to the response envelope.
+${
+  tableFile
+    ? `
+  CRUD is already wired in src/components/${pascal}Manager.tsx:
+       - New + Edit open the shared ${pascal}Form in a modal (submits as-is).
+       - Delete is inline per-row with a confirm modal — works unchanged.
+       Customise the form fields (step 1); leave the Manager handlers intact.
+`
+    : ""
+}
+  3. Env — set the API base URL (local offline → dev resources only):
+       .env.local → NEXT_PUBLIC_API_URL=https://<your-api>
+
+  4. Verify:
+       npm run dev    # visit /${kebab}
+
+  Edit ONLY inside the [AI GENERATION ZONE] markers. Do not rename
+  exports, change signatures, or swap the \`api\` client.
+`;
+    console.log(msg);
+    return "Feature next-steps printed.";
+  });
+
   // ─── Resource ────────────────────────────────────────────────────────────────
   // Creates: Zod schema + wretch service + TanStack Query hooks in src/features/<name>/
   plop.setGenerator("Resource", {
@@ -169,11 +220,15 @@ export default function (plop) {
         message: "Page / route name (e.g. Dashboard)?",
       },
     ],
-    actions: [
+    actions: (answers) => [
       {
         type: "add",
         path: "src/app/{{kebabCase name}}/page.tsx",
         templateFile: "stamps/pages/page.hbs",
+        // Standalone page keeps prior behavior: render the simple <Name>Table.
+        data: {
+          tableComponent: `${plop.getHelper("pascalCase")(answers.name)}Table`,
+        },
       },
     ],
   });
@@ -188,49 +243,107 @@ export default function (plop) {
         name: "name",
         message: "Feature / resource name (e.g. Product)?",
       },
+      {
+        type: "list",
+        name: "table",
+        message: "Which table component?",
+        default: "datatable",
+        choices: [
+          { name: "DataTable — sort, filter & pagination (TanStack Table)", value: "datatable" },
+          { name: "Table — plain HTML, simple display", value: "table" },
+          { name: "None — no table component", value: "none" },
+        ],
+      },
     ],
-    actions: [
-      // Schema + service + hooks
-      {
-        type: "add",
-        path: "src/features/{{camelCase name}}/{{camelCase name}}.schema.ts",
-        templateFile: "stamps/api-service/schema.hbs",
-      },
-      {
-        type: "add",
-        path: "src/features/{{camelCase name}}/{{camelCase name}}.service.ts",
-        templateFile: "stamps/api-service/service.hbs",
-      },
-      {
-        type: "add",
-        path: "src/features/{{camelCase name}}/use{{pascalCase name}}.ts",
-        templateFile: "stamps/api-service/hook.hbs",
-      },
-      {
-        type: "add",
-        path: "src/features/{{camelCase name}}/index.ts",
-        template:
-          'export * from "./{{camelCase name}}.schema";\nexport * from "./{{camelCase name}}.service";\nexport * from "./use{{pascalCase name}}";',
-      },
-      // Form component
-      {
-        type: "add",
-        path: "src/components/{{pascalCase name}}Form.tsx",
-        templateFile: "stamps/components/form.hbs",
-      },
-      // Table component
-      {
-        type: "add",
-        path: "src/components/{{pascalCase name}}Table.tsx",
-        templateFile: "stamps/components/table.hbs",
-      },
-      // Page
-      {
+    actions: (answers) => {
+      const pascal = plop.getHelper("pascalCase")(answers.name);
+      const wantsTable = answers.table === "table";
+      const wantsDataTable = answers.table === "datatable";
+      const hasTable = wantsTable || wantsDataTable;
+
+      // The page renders the richer DataTable when present, else the simple
+      // Table, else nothing (placeholder zone).
+      const tableComponent = wantsDataTable
+        ? `${pascal}DataTable`
+        : wantsTable
+          ? `${pascal}Table`
+          : null;
+
+      // CRUD is always on when a table exists: a Manager client component wraps
+      // the table with New/Edit (shared form, modal) + inline Delete (confirm).
+      const managerComponent = hasTable ? `${pascal}Manager` : null;
+
+      const actions = [
+        // Schema + service + hooks
+        {
+          type: "add",
+          path: "src/features/{{camelCase name}}/{{camelCase name}}.schema.ts",
+          templateFile: "stamps/api-service/schema.hbs",
+        },
+        {
+          type: "add",
+          path: "src/features/{{camelCase name}}/{{camelCase name}}.service.ts",
+          templateFile: "stamps/api-service/service.hbs",
+        },
+        {
+          type: "add",
+          path: "src/features/{{camelCase name}}/use{{pascalCase name}}.ts",
+          templateFile: "stamps/api-service/hook.hbs",
+        },
+        {
+          type: "add",
+          path: "src/features/{{camelCase name}}/index.ts",
+          template:
+            'export * from "./{{camelCase name}}.schema";\nexport * from "./{{camelCase name}}.service";\nexport * from "./use{{pascalCase name}}";',
+        },
+        // Form component
+        {
+          type: "add",
+          path: "src/components/{{pascalCase name}}Form.tsx",
+          templateFile: "stamps/components/form.hbs",
+        },
+      ];
+
+      if (wantsTable) {
+        actions.push({
+          type: "add",
+          path: "src/components/{{pascalCase name}}Table.tsx",
+          templateFile: "stamps/components/table.hbs",
+        });
+      }
+
+      if (wantsDataTable) {
+        actions.push({
+          type: "add",
+          path: "src/components/{{pascalCase name}}DataTable.tsx",
+          templateFile: "stamps/components/data-table.hbs",
+        });
+      }
+
+      // Manager — CRUD wrapper around the chosen table (always on when a table
+      // exists). Renders New/Edit (shared form modal) + inline Delete + confirm.
+      if (managerComponent) {
+        actions.push({
+          type: "add",
+          path: "src/components/{{pascalCase name}}Manager.tsx",
+          templateFile: "stamps/components/manager.hbs",
+          data: { tableComponent },
+        });
+      }
+
+      // Page — renders the Manager when present, else the bare table.
+      actions.push({
         type: "add",
         path: "src/app/{{kebabCase name}}/page.tsx",
         templateFile: "stamps/pages/page.hbs",
-      },
-    ],
+        data: { tableComponent, managerComponent },
+      });
+
+      // Post-scaffold guidance — what the human fills in next, in order.
+      actions.push({ type: "printFeatureNextSteps" });
+
+      return actions;
+    },
   });
 
   // ─── Auth ────────────────────────────────────────────────────────────────────
