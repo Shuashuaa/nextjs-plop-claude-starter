@@ -13,7 +13,7 @@ Generators (`plopfile.mjs`, templates in `stamps/`):
 | `npx plop Table "<Name>"` | `src/components/<Name>Table.tsx` — plain HTML table, simple display |
 | `npx plop DataTable "<Name>"` | `src/components/<Name>DataTable.tsx` — TanStack Table, sort/filter/paginate |
 | `npx plop Page "<Name>"` | `src/app/<name>/page.tsx` |
-| `npx plop Feature "<Name>"` | All of the above |
+| `npx plop Feature "<Name>"` | Resource + Form + Page + a table — prompts for table kind: DataTable (default), Table, or None. When a table is chosen it also generates a `<Name>Manager` client component wiring full CRUD (New/Edit via the shared form in a modal, inline Delete with a confirm modal); the page renders the Manager. With None, the page renders a placeholder. |
 | `npx plop Auth` | Amplify Cognito auth scaffold |
 
 ### After running a generator
