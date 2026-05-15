@@ -3,14 +3,19 @@
 /**
  * [AI GUARDRAIL DIRECTIVE]
  * 1. DO NOT change the loading/error branches or the use{{pluralize (pascalCase name)}}() data fetch.
- * 2. DO NOT alter the useReactTable() setup, the getCoreRowModel/getSortedRowModel/
- *    getFilteredRowModel/getPaginationRowModel wiring, or the flexRender() calls.
+ * 2. DO NOT alter the useReactTable() setup (it consumes `tableColumns`), the
+ *    getCoreRowModel/getSortedRowModel/getFilteredRowModel/getPaginationRowModel
+ *    wiring, the `actions` column block, or the flexRender() calls.
  * 3. Columns are defined ONCE in the `columns` AI GENERATION ZONE as a ColumnDef[].
  *    Add/edit column objects there only — header markup and cells render from it.
  * 4. Use only `accessorKey`s that exist on the {{pascalCase name}} schema.
+ * 5. onEdit/onDelete are optional row-action callbacks (wired by {{pascalCase name}}Manager).
+ *    When passed, an Actions column is appended automatically — do not add it to
+ *    `columns` yourself, and do not mutate data here.
  */
 
 import { useState } from "react";
+import { Pencil, Trash2 } from "lucide-react";
 import {
   useReactTable,
   getCoreRowModel,
@@ -22,6 +27,11 @@ import {
   type SortingState,
 } from "@tanstack/react-table";
 import { use{{pluralize (pascalCase name)}}, type {{pascalCase name}} } from "@/features/{{camelCase name}}";
+
+interface {{pascalCase name}}DataTableProps {
+  onEdit?: (item: {{pascalCase name}}) => void;
+  onDelete?: (item: {{pascalCase name}}) => void;
+}
 
 /* ==========================================================================
  * AI GENERATION ZONE (columns): define one ColumnDef per visible field.
@@ -42,14 +52,52 @@ const columns: ColumnDef<{{pascalCase name}}>[] = [
 ];
 /* ===================== END AI GENERATION ZONE (columns) ================== */
 
-export const {{pascalCase name}}DataTable = () => {
+export const {{pascalCase name}}DataTable = ({ onEdit, onDelete }: {{pascalCase name}}DataTableProps = {}) => {
   const { data: {{camelCase (pluralize name)}}, error, isLoading } = use{{pluralize (pascalCase name)}}();
   const [sorting, setSorting] = useState<SortingState>([]);
   const [globalFilter, setGlobalFilter] = useState("");
 
+  // Row actions are appended as a non-sortable trailing column when wired.
+  const tableColumns: ColumnDef<{{pascalCase name}}>[] =
+    onEdit || onDelete
+      ? [
+          ...columns,
+          {
+            id: "actions",
+            header: "Actions",
+            enableSorting: false,
+            enableGlobalFilter: false,
+            cell: ({ row }) => (
+              <div className="text-right whitespace-nowrap">
+                {{lb}}onEdit && (
+                  <button
+                    type="button"
+                    onClick={{lb}}() => onEdit(row.original){{rb}}
+                    className="inline-flex items-center gap-1 text-sm font-medium text-blue-600 hover:text-blue-700 mr-3"
+                  >
+                    <Pencil className="w-4 h-4" />
+                    Edit
+                  </button>
+                ){{rb}}
+                {{lb}}onDelete && (
+                  <button
+                    type="button"
+                    onClick={{lb}}() => onDelete(row.original){{rb}}
+                    className="inline-flex items-center gap-1 text-sm font-medium text-red-600 hover:text-red-700"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                    Delete
+                  </button>
+                ){{rb}}
+              </div>
+            ),
+          },
+        ]
+      : columns;
+
   const table = useReactTable({
     data: {{camelCase (pluralize name)}} ?? [],
-    columns,
+    columns: tableColumns,
     state: { sorting, globalFilter },
     onSortingChange: setSorting,
     onGlobalFilterChange: setGlobalFilter,
@@ -108,7 +156,7 @@ export const {{pascalCase name}}DataTable = () => {
         <tbody>
           {{lb}}table.getRowModel().rows.length === 0 && (
             <tr>
-              <td colSpan={{lb}}columns.length{{rb}} className="text-center py-10">
+              <td colSpan={{lb}}tableColumns.length{{rb}} className="text-center py-10">
                 <p className="text-sm text-slate-500">No {{lowerCase (pluralize name)}} found</p>
               </td>
             </tr>

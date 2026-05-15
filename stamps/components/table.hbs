@@ -6,12 +6,21 @@
  * 2. Columns live in two AI GENERATION ZONES: header <th>s and row <td>s — keep
  *    their count in sync and update colSpan to match.
  * 3. Render only fields that exist on the {{pascalCase name}} schema.
+ * 4. onEdit/onDelete are optional row-action callbacks (wired by {{pascalCase name}}Manager).
+ *    When passed, an Actions column renders. DO NOT mutate data here — call the props.
  */
 
-import { use{{pluralize (pascalCase name)}} } from "@/features/{{camelCase name}}";
+import { Pencil, Trash2 } from "lucide-react";
+import { use{{pluralize (pascalCase name)}}, type {{pascalCase name}} } from "@/features/{{camelCase name}}";
 
-export const {{pascalCase name}}Table = () => {
+interface {{pascalCase name}}TableProps {
+  onEdit?: (item: {{pascalCase name}}) => void;
+  onDelete?: (item: {{pascalCase name}}) => void;
+}
+
+export const {{pascalCase name}}Table = ({ onEdit, onDelete }: {{pascalCase name}}TableProps = {}) => {
   const { data: {{camelCase (pluralize name)}}, error, isLoading } = use{{pluralize (pascalCase name)}}();
+  const showActions = Boolean(onEdit || onDelete);
 
   if (isLoading) {
     return <div className="text-sm text-slate-500 p-6">Loading {{lowerCase (pluralize name)}}...</div>;
@@ -38,12 +47,17 @@ export const {{pascalCase name}}Table = () => {
               Name
             </th>
             {/* END AI GENERATION ZONE (headers) */}
+            {{lb}}showActions && (
+              <th className="text-xs font-semibold text-slate-500 uppercase tracking-wide px-4 py-3 text-right">
+                Actions
+              </th>
+            ){{rb}}
           </tr>
         </thead>
         <tbody>
           {{lb}}{{camelCase (pluralize name)}}?.length === 0 && (
             <tr>
-              <td colSpan={2} className="text-center py-10">
+              <td colSpan={{lb}}2 + (showActions ? 1 : 0){{rb}} className="text-center py-10">
                 <p className="text-sm text-slate-500">No {{lowerCase (pluralize name)}} found</p>
               </td>
             </tr>
@@ -54,6 +68,30 @@ export const {{pascalCase name}}Table = () => {
               <td className="text-sm text-slate-700 px-4 py-3">{{lb}}item.id{{rb}}</td>
               <td className="text-sm text-slate-700 px-4 py-3">{{lb}}item.name{{rb}}</td>
               {/* END AI GENERATION ZONE (cells) */}
+              {{lb}}showActions && (
+                <td className="px-4 py-3 text-right whitespace-nowrap">
+                  {{lb}}onEdit && (
+                    <button
+                      type="button"
+                      onClick={{lb}}() => onEdit(item){{rb}}
+                      className="inline-flex items-center gap-1 text-sm font-medium text-blue-600 hover:text-blue-700 mr-3"
+                    >
+                      <Pencil className="w-4 h-4" />
+                      Edit
+                    </button>
+                  ){{rb}}
+                  {{lb}}onDelete && (
+                    <button
+                      type="button"
+                      onClick={{lb}}() => onDelete(item){{rb}}
+                      className="inline-flex items-center gap-1 text-sm font-medium text-red-600 hover:text-red-700"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                      Delete
+                    </button>
+                  ){{rb}}
+                </td>
+              ){{rb}}
             </tr>
           )){{rb}}
         </tbody>
