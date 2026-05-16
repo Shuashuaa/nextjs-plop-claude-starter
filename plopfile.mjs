@@ -14,9 +14,9 @@ export default function (plop) {
   plop.setActionType("checkAuthExists", function (_answers, _config, _plop) {
     const targets = [
       "amplify_outputs.ts",
-      "src/components/AmplifySetup.tsx",
-      "src/hooks/useAuth.ts",
-      "src/app/login/page.tsx",
+      "components/AmplifySetup.tsx",
+      "hooks/useAuth.ts",
+      "app/login/page.tsx",
     ];
     const cwd = process.cwd();
     const existing = targets.filter((f) => fs.existsSync(path.join(cwd, f)));
@@ -31,12 +31,12 @@ export default function (plop) {
   // ─── Custom Action: Remove Old Login Route ───────────────────────────────────
   plop.setActionType("removeOldLoginRoute", function (_answers, _config, _plop) {
     const cwd = process.cwd();
-    const oldLogin = path.join(cwd, "src", "app", "(auth)", "login");
+    const oldLogin = path.join(cwd, "app", "(auth)", "login");
     if (fs.existsSync(oldLogin)) {
       fs.rmSync(oldLogin, { recursive: true, force: true });
-      return "Removed src/app/(auth)/login/";
+      return "Removed app/(auth)/login/";
     }
-    return "src/app/(auth)/login/ not found — skipped.";
+    return "app/(auth)/login/ not found — skipped.";
   });
 
   // ─── Custom Action: Post-scaffold Instructions ────────────────────────────────
@@ -69,9 +69,9 @@ export default function (plop) {
     const kebab = plop.getHelper("kebabCase")(answers.name);
     const tableFile =
       answers.table === "datatable"
-        ? `src/components/${pascal}DataTable.tsx`
+        ? `components/${pascal}DataTable.tsx`
         : answers.table === "table"
-          ? `src/components/${pascal}Table.tsx`
+          ? `components/${pascal}Table.tsx`
           : null;
 
     const msg = `
@@ -80,20 +80,20 @@ export default function (plop) {
 ╚══════════════════════════════════════════════════════════════╝
 
   1. Fields — define the real resource shape:
-       src/features/${camel}/${camel}.schema.ts   (replace placeholder \`name\`)
-       src/components/${pascal}Form.tsx            (inputs)${
+       features/${camel}/${camel}.schema.ts   (replace placeholder \`name\`)
+       components/${pascal}Form.tsx            (inputs)${
          tableFile ? `\n       ${tableFile}            (columns)` : ""
        }
 
   2. Wiring — match the service to the REAL backend (ZONE: wiring):
-       src/features/${camel}/${camel}.service.ts
+       features/${camel}/${camel}.service.ts
        - Set each ROUTES path to the real endpoint.
        - Set UPDATE_METHOD to "put" or "patch".
        - Adjust unwrapItem/unwrapList keys to the response envelope.
 ${
   tableFile
     ? `
-  CRUD is already wired in src/components/${pascal}Manager.tsx:
+  CRUD is already wired in components/${pascal}Manager.tsx:
        - New + Edit open the shared ${pascal}Form in a modal (submits as-is).
        - Delete is inline per-row with a confirm modal — works unchanged.
        Customise the form fields (step 1); leave the Manager handlers intact.
@@ -114,7 +114,7 @@ ${
   });
 
   // ─── Resource ────────────────────────────────────────────────────────────────
-  // Creates: Zod schema + wretch service + TanStack Query hooks in src/features/<name>/
+  // Creates: Zod schema + wretch service + TanStack Query hooks in features/<name>/
   plop.setGenerator("Resource", {
     description: "Zod schema + wretch service + TanStack Query hooks (feature module)",
     prompts: [
@@ -127,22 +127,22 @@ ${
     actions: [
       {
         type: "add",
-        path: "src/features/{{camelCase name}}/{{camelCase name}}.schema.ts",
+        path: "features/{{camelCase name}}/{{camelCase name}}.schema.ts",
         templateFile: "stamps/api-service/schema.hbs",
       },
       {
         type: "add",
-        path: "src/features/{{camelCase name}}/{{camelCase name}}.service.ts",
+        path: "features/{{camelCase name}}/{{camelCase name}}.service.ts",
         templateFile: "stamps/api-service/service.hbs",
       },
       {
         type: "add",
-        path: "src/features/{{camelCase name}}/use{{pascalCase name}}.ts",
+        path: "features/{{camelCase name}}/use{{pascalCase name}}.ts",
         templateFile: "stamps/api-service/hook.hbs",
       },
       {
         type: "add",
-        path: "src/features/{{camelCase name}}/index.ts",
+        path: "features/{{camelCase name}}/index.ts",
         template:
           'export * from "./{{camelCase name}}.schema";\nexport * from "./{{camelCase name}}.service";\nexport * from "./use{{pascalCase name}}";',
       },
@@ -150,7 +150,7 @@ ${
   });
 
   // ─── Form ────────────────────────────────────────────────────────────────────
-  // Creates: RHF + Zod form component in src/components/
+  // Creates: RHF + Zod form component in components/
   plop.setGenerator("Form", {
     description: "RHF + Zod form component",
     prompts: [
@@ -163,14 +163,14 @@ ${
     actions: [
       {
         type: "add",
-        path: "src/components/{{pascalCase name}}Form.tsx",
+        path: "components/{{pascalCase name}}Form.tsx",
         templateFile: "stamps/components/form.hbs",
       },
     ],
   });
 
   // ─── Table ───────────────────────────────────────────────────────────────────
-  // Creates: plain HTML list table (TanStack Query fetch) in src/components/
+  // Creates: plain HTML list table (TanStack Query fetch) in components/
   plop.setGenerator("Table", {
     description: "Plain HTML list table — simple display (TanStack Query fetch)",
     prompts: [
@@ -183,14 +183,14 @@ ${
     actions: [
       {
         type: "add",
-        path: "src/components/{{pascalCase name}}Table.tsx",
+        path: "components/{{pascalCase name}}Table.tsx",
         templateFile: "stamps/components/table.hbs",
       },
     ],
   });
 
   // ─── DataTable ─────────────────────────────────────────────────────────────
-  // Creates: TanStack Table component (sort + filter + pagination) in src/components/
+  // Creates: TanStack Table component (sort + filter + pagination) in components/
   plop.setGenerator("DataTable", {
     description: "TanStack Table component with sort, filter & pagination",
     prompts: [
@@ -203,14 +203,14 @@ ${
     actions: [
       {
         type: "add",
-        path: "src/components/{{pascalCase name}}DataTable.tsx",
+        path: "components/{{pascalCase name}}DataTable.tsx",
         templateFile: "stamps/components/data-table.hbs",
       },
     ],
   });
 
   // ─── Page ────────────────────────────────────────────────────────────────────
-  // Creates: thin Next.js server page in src/app/<name>/page.tsx
+  // Creates: thin Next.js server page in app/<name>/page.tsx
   plop.setGenerator("Page", {
     description: "Thin Next.js App Router page",
     prompts: [
@@ -223,7 +223,7 @@ ${
     actions: (answers) => [
       {
         type: "add",
-        path: "src/app/{{kebabCase name}}/page.tsx",
+        path: "app/{{kebabCase name}}/page.tsx",
         templateFile: "stamps/pages/page.hbs",
         // Standalone page keeps prior behavior: render the simple <Name>Table.
         data: {
@@ -277,29 +277,29 @@ ${
         // Schema + service + hooks
         {
           type: "add",
-          path: "src/features/{{camelCase name}}/{{camelCase name}}.schema.ts",
+          path: "features/{{camelCase name}}/{{camelCase name}}.schema.ts",
           templateFile: "stamps/api-service/schema.hbs",
         },
         {
           type: "add",
-          path: "src/features/{{camelCase name}}/{{camelCase name}}.service.ts",
+          path: "features/{{camelCase name}}/{{camelCase name}}.service.ts",
           templateFile: "stamps/api-service/service.hbs",
         },
         {
           type: "add",
-          path: "src/features/{{camelCase name}}/use{{pascalCase name}}.ts",
+          path: "features/{{camelCase name}}/use{{pascalCase name}}.ts",
           templateFile: "stamps/api-service/hook.hbs",
         },
         {
           type: "add",
-          path: "src/features/{{camelCase name}}/index.ts",
+          path: "features/{{camelCase name}}/index.ts",
           template:
             'export * from "./{{camelCase name}}.schema";\nexport * from "./{{camelCase name}}.service";\nexport * from "./use{{pascalCase name}}";',
         },
         // Form component
         {
           type: "add",
-          path: "src/components/{{pascalCase name}}Form.tsx",
+          path: "components/{{pascalCase name}}Form.tsx",
           templateFile: "stamps/components/form.hbs",
         },
       ];
@@ -307,7 +307,7 @@ ${
       if (wantsTable) {
         actions.push({
           type: "add",
-          path: "src/components/{{pascalCase name}}Table.tsx",
+          path: "components/{{pascalCase name}}Table.tsx",
           templateFile: "stamps/components/table.hbs",
         });
       }
@@ -315,7 +315,7 @@ ${
       if (wantsDataTable) {
         actions.push({
           type: "add",
-          path: "src/components/{{pascalCase name}}DataTable.tsx",
+          path: "components/{{pascalCase name}}DataTable.tsx",
           templateFile: "stamps/components/data-table.hbs",
         });
       }
@@ -325,7 +325,7 @@ ${
       if (managerComponent) {
         actions.push({
           type: "add",
-          path: "src/components/{{pascalCase name}}Manager.tsx",
+          path: "components/{{pascalCase name}}Manager.tsx",
           templateFile: "stamps/components/manager.hbs",
           data: { tableComponent },
         });
@@ -334,7 +334,7 @@ ${
       // Page — renders the Manager when present, else the bare table.
       actions.push({
         type: "add",
-        path: "src/app/{{kebabCase name}}/page.tsx",
+        path: "app/{{kebabCase name}}/page.tsx",
         templateFile: "stamps/pages/page.hbs",
         data: { tableComponent, managerComponent },
       });
@@ -380,45 +380,45 @@ ${
       },
       {
         type: "add",
-        path: "src/components/AmplifySetup.tsx",
+        path: "components/AmplifySetup.tsx",
         templateFile: "stamps/auth/amplify-setup.hbs",
       },
       {
         type: "add",
-        path: "src/hooks/useAuth.ts",
+        path: "hooks/useAuth.ts",
         templateFile: "stamps/auth/use-auth.hbs",
       },
       {
         type: "add",
-        path: "src/app/login/page.tsx",
+        path: "app/login/page.tsx",
         templateFile: "stamps/auth/login-page.hbs",
       },
       // Wire AmplifySetup into layout.tsx
       {
         type: "modify",
-        path: "src/app/layout.tsx",
+        path: "app/layout.tsx",
         pattern: /(import "\.\/globals\.css";)/,
         template: '$1\nimport { AmplifySetup } from "@/components/AmplifySetup";',
       },
       {
         type: "modify",
-        path: "src/app/layout.tsx",
-        pattern: /<body>/,
-        template: "<body>\n        <AmplifySetup />",
+        path: "app/layout.tsx",
+        pattern: /(<body[^>]*>)/,
+        template: "$1\n        <AmplifySetup />",
       },
       // Remove old cookie-based login route
       { type: "removeOldLoginRoute" },
       // Protect home page — unauthenticated users redirect to /login
       {
         type: "add",
-        path: "src/app/page.tsx",
+        path: "app/page.tsx",
         templateFile: "stamps/auth/home-page.hbs",
         force: true,
       },
       // Replace Wretch auth middleware with Amplify fetchAuthSession
       {
         type: "add",
-        path: "src/lib/api/index.ts",
+        path: "lib/api/index.ts",
         templateFile: "stamps/auth/api-client.hbs",
         force: true,
       },

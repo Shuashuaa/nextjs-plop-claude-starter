@@ -18,9 +18,10 @@ export default function HomePage() {
             <li><span className="font-medium">Resource</span> — Zod schema + wretch service + TanStack Query hooks</li>
             <li><span className="font-medium">Form</span> — RHF + Zod form component</li>
             <li><span className="font-medium">Table</span> — TanStack Query list table component</li>
-            <li><span className="font-medium">Page</span> — Thin Next.js page shell</li>
-            <li><span className="font-medium">Auth</span> — Amplify auth flow (login, signup, session)</li>
+            <li><span className="font-medium">Page</span>  — Thin Next.js page shell</li>
             <li><span className="font-medium">Feature</span> — All of the above in one shot</li>
+            —
+            <li><span className="font-medium">Auth</span> — Amplify auth flow (login, signup, session)</li>
           </ul>
         </div>
       </div>
