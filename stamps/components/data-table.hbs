@@ -98,6 +98,7 @@ export const {{pascalCase name}}DataTable = ({ onEdit, onDelete }: {{pascalCase 
   const table = useReactTable({
     data: {{camelCase (pluralize name)}} ?? [],
     columns: tableColumns,
+    initialState: { pagination: { pageSize: 5 } },
     state: { sorting, globalFilter },
     onSortingChange: setSorting,
     onGlobalFilterChange: setGlobalFilter,
