@@ -46,13 +46,10 @@ export default function (plop) {
 ║  Auth scaffolded (Cognito). Complete setup:                  ║
 ╚══════════════════════════════════════════════════════════════╝
 
-  1. Install:    npm install aws-amplify
+  1. npx ampx sandbox             (run once — bootstraps AWS)
+     npx ampx sandbox             (run again — deploys)
 
-  2. Bootstrap:  npm create amplify@latest   (select . when prompted)
-                 npx ampx sandbox             (run once — bootstraps AWS)
-                 npx ampx sandbox             (run again — deploys)
-
-  3. .env.local — add:
+  2. .env.local — add: // copy values from generated amplify_outputs.json file //
        NEXT_PUBLIC_USER_POOL_ID={value_from_user_pool_id}
        NEXT_PUBLIC_USER_POOL_CLIENT_ID={value_from_user_pool_client_id}
        NEXT_PUBLIC_AWS_REGION={value_from_aws_region}
