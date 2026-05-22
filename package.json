@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "plop": "plop"
+    "plop": "plop",
+    "sync-env": "node scripts/sync-amplify-env.mjs",
+    "sandbox": "node scripts/sandbox.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",
