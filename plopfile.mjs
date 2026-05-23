@@ -1,6 +1,7 @@
 import inflection from "inflection";
 import fs from "fs";
 import path from "path";
+import { spawnSync } from "child_process";
 
 export default function (plop) {
   // Literal brace helpers (escape JSX from Handlebars)
@@ -13,6 +14,7 @@ export default function (plop) {
   // ─── Custom Action: Auth Existence Gate ──────────────────────────────────────
   plop.setActionType("checkAuthExists", function (_answers, _config, _plop) {
     const targets = [
+      "amplify/backend.ts",
       "amplify_outputs.ts",
       "components/AmplifySetup.tsx",
       "hooks/useAuth.ts",
@@ -46,17 +48,16 @@ export default function (plop) {
 ║  Auth scaffolded (Cognito). Complete setup:                  ║
 ╚══════════════════════════════════════════════════════════════╝
 
-  1. npx ampx sandbox             (run once — bootstraps AWS)
-     npx ampx sandbox             (run again — deploys)
-
-  2. .env.local — add: // copy values from generated amplify_outputs.json file //
-       NEXT_PUBLIC_USER_POOL_ID={value_from_user_pool_id}
-       NEXT_PUBLIC_USER_POOL_CLIENT_ID={value_from_user_pool_client_id}
-       NEXT_PUBLIC_AWS_REGION={value_from_aws_region}
-       NEXT_PUBLIC_IDENTITY_POOL_ID={value_from_identity_pool_id}
+  Running \x1b[1mnpm run sandbox\x1b[0m — wraps ampx sandbox, auto-syncs .env.local on each deploy
 `;
     console.log(msg);
     return "Setup instructions printed.";
+  });
+
+  // ─── Custom Action: Auto-start Dev Server ────────────────────────────────────
+  plop.setActionType("runDev", function (_answers, _config, _plop) {
+    spawnSync("npm", ["run", "sandbox"], { stdio: "inherit", shell: true });
+    return "Sandbox exited.";
   });
 
   // ─── Custom Action: Feature Next-Steps Notes ─────────────────────────────────
@@ -369,7 +370,28 @@ ${
     ],
     actions: [
       { type: "checkAuthExists" },
-      // New files
+      // Amplify backend definition (required by ampx sandbox / sandbox delete)
+      {
+        type: "add",
+        path: "amplify/backend.ts",
+        templateFile: "stamps/auth/amplify-backend.hbs",
+      },
+      {
+        type: "add",
+        path: "amplify/auth/resource.ts",
+        templateFile: "stamps/auth/amplify-auth-resource.hbs",
+      },
+      {
+        type: "add",
+        path: "amplify/package.json",
+        templateFile: "stamps/auth/amplify-package.hbs",
+      },
+      {
+        type: "add",
+        path: "amplify/tsconfig.json",
+        templateFile: "stamps/auth/amplify-tsconfig.hbs",
+      },
+      // Frontend auth files
       {
         type: "add",
         path: "amplify_outputs.ts",
@@ -420,6 +442,7 @@ ${
         force: true,
       },
       { type: "printSetupInstructions" },
+      { type: "runDev" },
     ],
   });
 }
