@@ -20,7 +20,7 @@ export default function HomePage() {
             </button>
             <div
               role="tooltip"
-              className="pointer-events-none absolute right-0 top-full z-40 mt-2 w-72 rounded-lg border border-slate-200 bg-white p-3 text-xs text-slate-700 shadow-xl opacity-0 group-hover:opacity-100 transition-opacity"
+              className="pointer-events-none absolute right-0 top-full z-40 mt-2 w-72 rounded-sm border border-slate-200 bg-white p-3 text-xs text-slate-700 shadow-xl opacity-0 group-hover:opacity-100 transition-opacity"
             >
               <p className="font-semibold text-slate-900 mb-1">npm run plop</p>
               <p className="text-slate-500">
@@ -30,11 +30,11 @@ export default function HomePage() {
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl border border-slate-200 p-6">
+        <div className="bg-white rounded-sm border border-slate-200 p-6">
           <h2 className="text-lg font-semibold text-slate-900 mb-1">Get started</h2>
           <p className="text-sm text-slate-500 mb-5">
             Run{" "}
-            <code className="font-mono text-xs bg-slate-100 border border-slate-200 rounded px-2 py-1.5">
+            <code className="font-mono text-xs bg-slate-100 border border-slate-200 rounded-sm px-2 py-1.5">
               npm run plop
             </code>{" "}
             and pick a generator to scaffold the boilerplate.

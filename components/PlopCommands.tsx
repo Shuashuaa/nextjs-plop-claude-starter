@@ -45,7 +45,7 @@ export default function PlopCommands() {
   }
 
   return (
-    <div className="rounded-xl border border-slate-200">
+    <div className="rounded-sm border border-slate-200">
       {COMMANDS.map(({ cmd, desc, run }) => (
         <div
           key={cmd}
@@ -69,7 +69,7 @@ export default function PlopCommands() {
               type="button"
               onClick={() => handleCopy(cmd, run)}
               aria-label={copied === cmd ? `Copied ${run}` : `Copy "${run}"`}
-              className="rounded-lg p-1.5 text-slate-400 opacity-0 transition-all hover:bg-slate-100 hover:text-slate-700 focus:opacity-100 focus:outline-none focus:ring-2 focus:ring-emerald-600 group-hover:opacity-100"
+              className="rounded-lg p-1.5 text-slate-400 opacity-0 transition-all hover:cursor-pointer hover:bg-slate-100 hover:text-slate-700 focus:opacity-100 focus:outline-none focus:ring-2 focus:ring-emerald-600 group-hover:opacity-100"
             >
               {copied === cmd ? (
                 <Check className="w-4 h-4 text-emerald-600" />
