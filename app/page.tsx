@@ -1,3 +1,6 @@
+import { HelpCircle } from "lucide-react";
+import PlopCommands from "@/components/PlopCommands";
+
 export default function HomePage() {
   return (
     <main className="min-h-screen bg-slate-50 p-6">
@@ -7,22 +10,37 @@ export default function HomePage() {
             <h1 className="text-xl font-bold text-slate-900">Dashboard</h1>
             <p className="text-sm text-slate-500">Welcome to your app.</p>
           </div>
+          <div className="group relative">
+            <button
+              type="button"
+              aria-label="What does npm run plop do?"
+              className="text-slate-400 hover:text-slate-700 transition-colors"
+            >
+              <HelpCircle className="w-5 h-5" />
+            </button>
+            <div
+              role="tooltip"
+              className="pointer-events-none absolute right-0 top-full z-40 mt-2 w-72 rounded-lg border border-slate-200 bg-white p-3 text-xs text-slate-700 shadow-xl opacity-0 group-hover:opacity-100 transition-opacity"
+            >
+              <p className="font-semibold text-slate-900 mb-1">npm run plop</p>
+              <p className="text-slate-500">
+                Runs the Plop scaffolder. Pick a generator (Resource, Form, Table, Page, Feature, or Auth) and it stamps out the boilerplate files for you — schema, service, hooks, components, and page shell — so you fill in logic instead of writing structure from scratch.
+              </p>
+            </div>
+          </div>
         </div>
 
         <div className="bg-white rounded-2xl border border-slate-200 p-6">
           <h2 className="text-lg font-semibold text-slate-900 mb-1">Get started</h2>
-          <p className="text-sm text-slate-500 mb-4">
-            Run <code className="font-mono text-xs bg-slate-100 border border-slate-200 rounded px-2 py-1">npm run plop</code> to scaffold a new feature, form, table, or page.
+          <p className="text-sm text-slate-500 mb-5">
+            Run{" "}
+            <code className="font-mono text-xs bg-slate-100 border border-slate-200 rounded px-2 py-1.5">
+              npm run plop
+            </code>{" "}
+            and pick a generator to scaffold the boilerplate.
           </p>
-          <ul className="space-y-2 text-sm text-slate-700">
-            <li><span className="font-medium">Resource</span> — Zod schema + wretch service + TanStack Query hooks</li>
-            <li><span className="font-medium">Form</span> — RHF + Zod form component</li>
-            <li><span className="font-medium">Table</span> — TanStack Query list table component</li>
-            <li><span className="font-medium">Page</span>  — Thin Next.js page shell</li>
-            <li><span className="font-medium">Feature</span> — All of the above in one shot</li>
-            —
-            <li><span className="font-medium">Auth</span> — Amplify auth flow (login, signup, session)</li>
-          </ul>
+
+          <PlopCommands />
         </div>
       </div>
     </main>
