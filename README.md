@@ -1,6 +1,6 @@
 # NextJS Starter — with Codegen
 
-Next.js 16 SaaS/admin boilerplate with built-in code generation via Plop. Scaffold full feature modules (schema + service + hooks + UI + CRUD) with a single command, then fill only the marked `[AI GENERATION ZONE]` sections.
+Next.js 16 boilerplate with built-in code generation via Plop. Scaffold full feature modules (schema + service + hooks + UI + CRUD) with a single command, then fill only the marked `[AI GENERATION ZONE]` sections.
 
 ## Plop Generators
 
