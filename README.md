@@ -2,18 +2,55 @@
 
 Next.js 16 boilerplate with built-in code generation via Plop. Scaffold full feature modules (schema + service + hooks + UI + CRUD) with a single command, then fill only the marked `[AI GENERATION ZONE]` sections.
 
-## Plop Generators
+## Get Started
+```
+> npx @ecv-ph-tech-team/claude-init scaffold-frontend --name name-of-the-project
+```
 
-| Status | Generator |
+```
+-------- You will see something like this - Select Next.js --------
+
+> npx @ecv-ph-tech-team/claude-init scaffold-frontend --name name-of-the-project
+
+ECV Frontend Scaffold
+Creates a new ECV frontend app from a GitLab boilerplate template.
+
+? Choose a frontend template: » - Use arrow-keys. Return to submit.
+    React.js   (Vite + TypeScript + Tailwind)
+>   Next.js (TypeScript + Tailwind) SSR
+    Vue.js  (Vite + TypeScript + Tailwind)
+    Nuxt.js (TypeScript + Tailwind) SSR
+
+-------------------------------------------------------------------
+```
+```
+// cd to project
+> cd name-of-the-project
+
+// to get the latest claude init for frontend
+> npx @ecv-ph-tech-team/claude-init@latest
+```
+
+## Start generating
+```
+npm run plop "<Name>"
+```
+
+## What each generator creates
+
+Run `npm run plop` (pick interactively) or `npx plop <Generator> "<Name>"`. Example name `Product`:
+
+| Command | Files created |
 |---|---|
-| Implemented ✅ | `Resource` — Zod schema + Wretch service + TanStack Query hooks |
-| Implemented ✅ | `Form` — React Hook Form + Zod form component |
-| Implemented ✅ | `Table` — plain HTML table (simple display) |
-| Implemented ✅ | `DataTable` — TanStack Table (sort / filter / paginate) |
-| Implemented ✅ | `Page` — thin App Router page |
-| Implemented ✅ | `Feature` — Resource + Form + Page + table + CRUD Manager |
-| Implemented ✅ | `Auth` — Amplify Gen 2 + Cognito (backend + frontend) |
-| Planned 📋     | `Auth` — Microsoft Entra SSO |
+| `npx plop Resource "Product"` | `features/product/product.schema.ts`<br>`features/product/product.service.ts`<br>`features/product/useProduct.ts`<br>`features/product/index.ts` |
+| `npx plop Form "Product"` | `components/ProductForm.tsx` |
+| `npx plop Table "Product"` | `components/ProductTable.tsx` |
+| `npx plop DataTable "Product"` | `components/ProductDataTable.tsx` |
+| `npx plop Page "Product"` | `app/product/page.tsx` |
+| `npx plop Feature "Product"` | all of `Resource` + `components/ProductForm.tsx` + chosen table (`ProductDataTable.tsx` / `ProductTable.tsx`) + `components/ProductManager.tsx` (CRUD wrapper) + `app/product/page.tsx` |
+| `npx plop Auth` | `amplify/backend.ts`, `amplify/auth/resource.ts`, `amplify/package.json`, `amplify/tsconfig.json`, `amplify_outputs.ts`, `components/AmplifySetup.tsx`, `hooks/useAuth.ts`, `app/login/page.tsx` — also edits `app/layout.tsx`, overwrites `app/page.tsx` + `lib/api/index.ts`, removes `app/(auth)/login/`, runs `npm run sandbox` |
+
+`Feature` prompts for table kind (DataTable / Table / None). With **None**, no table or Manager — page renders a placeholder.
 
 ## Stack
 
@@ -73,7 +110,7 @@ Or run `npm run plop` with no args to pick interactively.
 | `Table` | `components/<Name>Table.tsx` — plain HTML table |
 | `DataTable` | `components/<Name>DataTable.tsx` — TanStack Table, sort/filter/paginate |
 | `Page` | `app/<name>/page.tsx` |
-| `Feature` | Resource + Form + Page + table + CRUD Manager (prompts for table kind) |
+| `Feature` | All of the Above |
 | `Auth` | Amplify Gen 2 backend + Cognito frontend scaffold |
 
 ### After running a generator
