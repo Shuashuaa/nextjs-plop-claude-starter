@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "ECV NextJS Plop Starter",
+  title: "NextJS Plop Starter",
   description: "Next.js boilerplate with TanStack Query, RHF, Zod, and Tailwind.",
 };
 

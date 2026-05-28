@@ -27,7 +27,7 @@ Creates a new ECV frontend app from a GitLab boilerplate template.
 // cd to project
 > cd name-of-the-project
 
-// to get the latest claude init for frontend
+// to get the latest claude init skills for frontend
 > npx @ecv-ph-tech-team/claude-init@latest
 ```
 
