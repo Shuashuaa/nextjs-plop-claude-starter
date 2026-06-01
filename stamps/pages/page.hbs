@@ -15,10 +15,12 @@ export default function {{pascalCase name}}Page() {
     <main className="bg-slate-50 p-6 min-h-screen">
       <div className="flex items-center justify-between mb-6">
         <div>
+          {/* Plain HTML headings — this is a Server Component, so we avoid
+              reading sub-components off antd's Typography default export. */}
           <h1 className="text-xl font-bold text-slate-900">{{titleCase (pluralize name)}}</h1>
           <p className="text-sm text-slate-500">Manage {{lowerCase (pluralize name)}}</p>
         </div>
-        {/* AI GENERATION ZONE: @AI_TASK page-level actions (e.g. "New" button). */}
+        {/* AI GENERATION ZONE: @AI_TASK page-level actions (e.g. extra links). */}
         {/* END AI GENERATION ZONE */}
       </div>
 {{#if managerComponent}}

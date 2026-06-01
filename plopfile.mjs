@@ -168,9 +168,9 @@ ${
   });
 
   // ─── Table ───────────────────────────────────────────────────────────────────
-  // Creates: plain HTML list table (TanStack Query fetch) in components/
+  // Creates: simple AntD Table (TanStack Query fetch) in components/
   plop.setGenerator("Table", {
-    description: "Plain HTML list table — simple display (TanStack Query fetch)",
+    description: "AntD Table — simple display (TanStack Query fetch)",
     prompts: [
       {
         type: "input",
@@ -188,9 +188,9 @@ ${
   });
 
   // ─── DataTable ─────────────────────────────────────────────────────────────
-  // Creates: TanStack Table component (sort + filter + pagination) in components/
+  // Creates: AntD Table component (sort + filter + pagination) in components/
   plop.setGenerator("DataTable", {
-    description: "TanStack Table component with sort, filter & pagination",
+    description: "AntD Table component with sort, filter & pagination",
     prompts: [
       {
         type: "input",
@@ -247,8 +247,8 @@ ${
         message: "Which table component?",
         default: "datatable",
         choices: [
-          { name: "DataTable — sort, filter & pagination (TanStack Table)", value: "datatable" },
-          { name: "Table — plain HTML, simple display", value: "table" },
+          { name: "DataTable — sort, filter & pagination (AntD Table)", value: "datatable" },
+          { name: "Table — AntD Table, simple display", value: "table" },
           { name: "None — no table component", value: "none" },
         ],
       },
