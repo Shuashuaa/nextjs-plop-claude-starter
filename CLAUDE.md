@@ -17,8 +17,8 @@ Generators (`plopfile.mjs`, templates in `stamps/`):
 |---|---|
 | `npx plop Resource "<Name>"` | `features/<name>/` — schema + service + hooks + index |
 | `npx plop Form "<Name>"` | `components/<Name>Form.tsx` |
-| `npx plop Table "<Name>"` | `components/<Name>Table.tsx` — plain HTML table, simple display |
-| `npx plop DataTable "<Name>"` | `components/<Name>DataTable.tsx` — TanStack Table, sort/filter/paginate |
+| `npx plop Table "<Name>"` | `components/<Name>Table.tsx` — AntD Table, simple display |
+| `npx plop DataTable "<Name>"` | `components/<Name>DataTable.tsx` — AntD Table, sort/filter/paginate |
 | `npx plop Page "<Name>"` | `app/<name>/page.tsx` |
 | `npx plop Feature "<Name>"` | Resource + Form + Page + a table — prompts for table kind: DataTable (default), Table, or None. When a table is chosen it also generates a `<Name>Manager` client component wiring full CRUD (New/Edit via the shared form in a modal, inline Delete with a confirm modal); the page renders the Manager. With None, the page renders a placeholder. |
 | `npx plop Auth` | Amplify Cognito auth scaffold |
@@ -32,6 +32,46 @@ Generators (`plopfile.mjs`, templates in `stamps/`):
 
 The boilerplate is the contract. Stay inside the zone.
 
-## Tailwind
+## UI: Ant Design + Tailwind
 
-This project is on **Tailwind v4** (`@tailwindcss/postcss`, `@import "tailwindcss"` in `app/globals.css`). There is no `tailwind.config.*`. Declare custom tokens (`brand`, `sidebar` from the design language) via `@theme` in `app/globals.css` when needed — the slate/blue utility classes used by the scaffold are v4 defaults.
+**Ant Design v6 is the primary UI framework; Tailwind v4 handles layout.**
+
+- **Components** (buttons, inputs, tables, modals, typography, alerts) come from `antd`. Don't hand-roll what AntD provides.
+- **Tailwind** is for layout/spacing only (`flex`, `gap`, `grid`, margins, `max-w-*`). Use it as the escape hatch, not for component styling.
+- **Theme** lives in `lib/antd/theme.ts` (brand `colorPrimary` + radius), applied via `<ConfigProvider>` in `app/providers.tsx`. Retheme there, not with inline styles.
+- **Forms** keep the React Hook Form + Zod contract. AntD inputs are wired through RHF `<Controller>`; `<Form>` is layout-only (`component={false}`, no `name` on `Form.Item`). Do **not** switch to AntD's own form data collection.
+
+### Tailwind / AntD coexistence
+
+AntD's CSS-in-JS is wrapped in `@layer antd` via `<AntdRegistry layer>` (`app/layout.tsx`). `app/globals.css` declares `@layer theme, base, antd, components, utilities;` so AntD beats Tailwind's preflight reset, and Tailwind utilities still override AntD when both apply. There is no `tailwind.config.*`; declare custom tokens via `@theme` in `app/globals.css` when needed.
+
+### SSR & hydration with AntD
+
+AntD v6 enables cssVar by default and several components conditionally rewrap their child. Two things must hold or hydration breaks:
+
+**1. `<App>` must render a real element, not a Fragment.**
+
+The provider is `<App className="contents">` in `app/providers.tsx`. Do **not** use `<App component={false}>` — that renders `React.Fragment` and drops the `.css-var-xxx` class that defines every `--ant-*` token, producing the warning `When using cssVar, ensure component is assigned a valid React component string.` and downstream hydration mismatches. `display: contents` keeps the wrapper layout-transparent (so the body flex stays intact) while still carrying the cssVar class.
+
+**2. AntD components that conditionally wrap their child must not receive that child across the RSC boundary.**
+
+`Tooltip`, `Popover`, `Popconfirm`, and `Dropdown` apply a fallback when the child fails an internal element check: server emits the original element (e.g. `<button>`), client emits `<span>` wrapping it. The symptom is a recoverable hydration error like:
+
+```
++ <span ...>           (client)
+- <button ...>          (server)
+   at Trigger
+   at Tooltip
+```
+
+**Rule:** call these components only from inside a Client Component. Two acceptable patterns:
+
+- **Wrapper component** (preferred when the trigger is reusable): a small `"use client"` component that owns the AntD wrapper and the trigger element. Example: [components/HelpTooltip.tsx](components/HelpTooltip.tsx). The Server Component page just renders `<HelpTooltip title={...} ariaLabel="..." />`.
+- **Promote the page** to `"use client"` when most of it is already interactive — acceptable but loses Server Component benefits, so prefer the wrapper.
+
+**Anti-patterns that do NOT fix the hydration error:**
+
+- Wrapping `<Tooltip>` in a plain `<div>` in the Server Component — does not change Tooltip's `children`, so the internal element check is unchanged. The visible overlay may disappear because the error is "recoverable" (React regenerates client-side), but the mismatch keeps firing on every load.
+- Adding `suppressHydrationWarning` — hides the message, leaves the underlying remount on every navigation.
+
+**When generating new code that uses these AntD components from a server page**, scaffold a `"use client"` wrapper in `components/` rather than embedding `<Tooltip>`/`<Popover>`/`<Popconfirm>`/`<Dropdown>` directly in the Server Component page.

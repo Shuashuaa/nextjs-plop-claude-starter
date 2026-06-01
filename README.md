@@ -58,9 +58,9 @@ Run `npm run plop` (pick interactively) or `npx plop <Generator> "<Name>"`. Exam
 |---|---|
 | Framework | Next.js 16 (App Router, Turbopack) + React 19 |
 | Data fetching | TanStack Query v5 + Wretch |
-| Tables | TanStack Table v8 |
-| Forms | React Hook Form + Zod |
-| Styling | Tailwind CSS v4 (`@tailwindcss/postcss`, no config file) |
+| UI components | Ant Design v6 (`antd` + `@ant-design/nextjs-registry`) |
+| Forms | React Hook Form + Zod (AntD inputs via `Controller`) |
+| Styling | Tailwind CSS v4 for layout (`@tailwindcss/postcss`, no config file) |
 | Codegen | Plop + Handlebars |
 | Auth | AWS Amplify Gen 2 + Cognito (opt-in via `Auth` generator) |
 
@@ -107,8 +107,8 @@ Or run `npm run plop` with no args to pick interactively.
 |---|---|
 | `Resource` | `features/<name>/` — schema + service + hooks + barrel index |
 | `Form` | `components/<Name>Form.tsx` |
-| `Table` | `components/<Name>Table.tsx` — plain HTML table |
-| `DataTable` | `components/<Name>DataTable.tsx` — TanStack Table, sort/filter/paginate |
+| `Table` | `components/<Name>Table.tsx` — AntD Table, simple display |
+| `DataTable` | `components/<Name>DataTable.tsx` — AntD Table, sort/filter/paginate |
 | `Page` | `app/<name>/page.tsx` |
 | `Feature` | All of the Above |
 | `Auth` | Amplify Gen 2 backend + Cognito frontend scaffold |
@@ -192,16 +192,17 @@ Scaffolds the **Amplify Gen 2 backend** and the **frontend auth layer**:
 app/                      # Next.js App Router pages & layouts
 ├── layout.tsx
 ├── page.tsx
-├── providers.tsx         # TanStack Query provider
-├── globals.css           # Tailwind v4 entry (@import "tailwindcss")
+├── providers.tsx         # AntD ConfigProvider/App + TanStack Query provider
+├── globals.css           # Tailwind v4 entry + AntD cascade-layer order
 ├── api-health/
 └── login/                # (added by Auth generator)
 components/
-├── ui/index.ts           # Shared Tailwind class constants
+├── PlopCommands.tsx      # Dashboard command list
 └── *Form / *Table / *Manager  (generated)
 features/                 # Feature modules (generated here)
 hooks/                    # Shared hooks (useAuth added by Auth generator)
 lib/
+├── antd/theme.ts         # AntD brand theme tokens
 ├── api/                  # Wretch HTTP client
 ├── tanstack-query/       # Query client config
 ├── health/
@@ -253,13 +254,12 @@ const data = await api.get('/products').json()
 
 ## Design System
 
-Shared Tailwind class strings exported from `components/ui/index.ts`:
+**Ant Design v6** is the primary UI framework; **Tailwind v4** handles layout/spacing only.
 
-```ts
-import { inputClass, labelClass, buttonClass } from '@/components/ui'
-```
-
-Tailwind v4 — declare custom tokens via `@theme` in `app/globals.css` (no `tailwind.config.*`).
+- Brand theme tokens live in `lib/antd/theme.ts` (`colorPrimary`, `borderRadius`), applied via `<ConfigProvider>` in `app/providers.tsx`.
+- AntD's CSS-in-JS is wrapped in `@layer antd` (`<AntdRegistry layer>` in `app/layout.tsx`); `app/globals.css` declares `@layer theme, base, antd, components, utilities;` so AntD beats Tailwind's preflight while Tailwind utilities still override AntD.
+- Forms keep React Hook Form + Zod — AntD inputs are wired through `<Controller>`.
+- Tailwind v4 — declare custom tokens via `@theme` in `app/globals.css` (no `tailwind.config.*`).
 
 ---
 
