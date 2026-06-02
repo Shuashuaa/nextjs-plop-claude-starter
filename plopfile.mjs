@@ -60,6 +60,18 @@ export default function (plop) {
     return "Sandbox exited.";
   });
 
+  // ─── Nav injection (file-based App Router) ───────────────────────────────────
+  // Page / Feature generators register a nav <Link> on the Dashboard via the
+  // PLOP_INJECT_LINK marker in app/page.tsx. Routes are file-based — no Route
+  // table to inject into — so this is the only marker the generators touch.
+  const navInjectAction = () => ({
+    type: "modify",
+    path: "app/page.tsx",
+    pattern: /(\{\/\* PLOP_INJECT_LINK \*\/\})/,
+    template:
+      '<Link href="/{{kebabCase name}}" className="text-sm text-blue-600 hover:text-blue-700">{{titleCase (pluralize name)}}</Link>\n            $1',
+  });
+
   // ─── Custom Action: Feature Next-Steps Notes ─────────────────────────────────
   plop.setActionType("printFeatureNextSteps", function (answers, _config, _plop) {
     const pascal = plop.getHelper("pascalCase")(answers.name);
@@ -218,16 +230,16 @@ ${
         message: "Page / route name (e.g. Dashboard)?",
       },
     ],
-    actions: (answers) => [
+    actions: () => [
       {
         type: "add",
         path: "app/{{kebabCase name}}/page.tsx",
         templateFile: "stamps/pages/page.hbs",
-        // Standalone page keeps prior behavior: render the simple <Name>Table.
-        data: {
-          tableComponent: `${plop.getHelper("pascalCase")(answers.name)}Table`,
-        },
+        // Standalone page is a thin placeholder route — it does NOT reference a
+        // table/manager (those come from the Feature generator). Renders the
+        // AI GENERATION ZONE placeholder so there is no dangling import.
       },
+      navInjectAction(),
     ],
   });
 
@@ -336,6 +348,9 @@ ${
         templateFile: "stamps/pages/page.hbs",
         data: { tableComponent, managerComponent },
       });
+
+      // Register nav link in app/page.tsx.
+      actions.push(navInjectAction());
 
       // Post-scaffold guidance — what the human fills in next, in order.
       actions.push({ type: "printFeatureNextSteps" });
