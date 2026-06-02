@@ -54,7 +54,7 @@ export default function PlopCommands() {
       dataIndex: "cmd",
       key: "cmd",
       render: (cmd: string) => (
-        <Tag color="blue" className="font-semibold">
+        <Tag color="blue" className="font-semibold rounded-md border border-blue-300">
           {cmd}
         </Tag>
       ),
