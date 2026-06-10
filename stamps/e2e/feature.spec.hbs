@@ -1,0 +1,62 @@
+import { test, expect } from "@playwright/test";
+import { {{pascalCase name}}Page } from "./pom/{{pascalCase name}}Page";
+
+/**
+ * [AI GUARDRAIL DIRECTIVE] — E2E spec for the {{titleCase (pluralize name)}} feature.
+ *
+ * 1. Selectors live in the Page Object ({{pascalCase name}}Page → CrudPage), bound to the
+ *    data-testid contract the Plop stamps emit. DO NOT use raw text/CSS selectors
+ *    or inline getByTestId here — call POM methods. If a testid is missing, that's
+ *    an FE-stamp gap to REPORT, not a selector to hand-roll.
+ * 2. Serial + shared page (playwright.config.ts: workers=1). DO NOT reconfigure to
+ *    parallel in this file.
+ * 3. Tests that need backend data MUST skip gracefully:
+ *    `test.skip(await pom.isBackendDown(), "backend unreachable")` — never let a
+ *    data-dependent test silently pass.
+ * 4. The smoke test(s) below need NO backend. They are emitted to match the table
+ *    kind this feature was scaffolded with{{#unless hasManager}} (None: no Manager, so no New/modal
+ *    test — only the page-load check){{/unless}}. Add data-dependent CRUD ONLY inside the
+ *    AI GENERATION ZONE.
+ */
+
+test.describe("{{titleCase (pluralize name)}}", () => {
+  test("page loads", async ({ page }) => {
+    const pom = new {{pascalCase name}}Page(page);
+    await pom.goto();
+    await expect(pom.root()).toBeVisible();
+{{#if hasManager}}
+    await expect(pom.newButton()).toBeVisible();
+{{/if}}
+  });
+{{#if hasManager}}
+
+  test("New opens the create form modal", async ({ page }) => {
+    const pom = new {{pascalCase name}}Page(page);
+    await pom.goto();
+    await pom.openCreate();
+    // Schema-agnostic: assert the form has at least one field, whatever the keys.
+    await expect(pom.anyField().first()).toBeVisible();
+  });
+{{/if}}
+
+  /* ======================================================================
+   * AI GENERATION ZONE: data-dependent CRUD — all via the POM.
+   * @AI_TASK Implement the lifecycle with {{pascalCase name}}Page methods:
+   *   const pom = new {{pascalCase name}}Page(page);
+   *   test.skip(await pom.isBackendDown(), "backend unreachable");
+   *
+   *   - Create: pom.create({ <key>: "<unique value>" }). A new row APPENDS, so
+   *     with pagination it may land on a later page — pom.searchFor(uniqueValue)
+   *     FIRST (DataTable only), then assert the row cell is visible. Do NOT assert
+   *     against an unfiltered page 1.
+   *   - Edit:   pom.editFirst({ <key>: "<new value>" }), then assert the update.
+   *   - Delete: seed a uniquely-named row, pom.searchFor(it), pom.deleteFirst()
+   *     (which clicks the dialog-scoped confirm), then assert the row cell is
+   *     HIDDEN — a row-COUNT delta is unreliable (pagination backfills the slot).
+   *
+   * Need a helper that doesn't exist on CrudPage? Add it to {{pascalCase name}}Page
+   * (the POM), not inline here. See .claude/rules/coding.md › Testing.
+   * ====================================================================== */
+  // test("creates a {{lowerCase name}}", async ({ page }) => { /* ... */ });
+  /* ===================== END AI GENERATION ZONE ========================= */
+});

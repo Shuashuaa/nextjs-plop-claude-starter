@@ -19,7 +19,7 @@ export default function HomePage() {
 
   if (loading) return null;
   return (
-    <main className="min-h-screen bg-slate-50 p-6">
+    <main className="min-h-screen bg-slate-50 p-6" data-testid="auth-home">
       <div className="mx-auto max-w-4xl">
         <div className="mb-6 flex items-center justify-between">
           <div>
@@ -28,7 +28,7 @@ export default function HomePage() {
           </div>
           <Space>
             <Text>Hello, <Text strong>{user?.name}!</Text></Text>
-            <Button onClick={handleSignOut}>Sign out</Button>
+            <Button onClick={handleSignOut} data-testid="auth-signout">Sign out</Button>
           </Space>
         </div>
 

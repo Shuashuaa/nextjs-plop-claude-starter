@@ -9,6 +9,8 @@
  * 4. onEdit/onDelete are optional row-action callbacks (wired by {{pascalCase name}}Manager).
  *    When passed, an Actions column is appended automatically — do not add it to
  *    `columns` yourself, and do not mutate data here.
+ * 5. data-testid attrs are the E2E contract. KEEP the {{kebabCase name}}-table wrapper
+ *    and the {{kebabCase name}}-edit-btn / -delete-btn row actions.
  */
 
 import { Table, Button, Space, Alert } from "antd";
@@ -50,6 +52,7 @@ export const {{pascalCase name}}Table = ({ onEdit, onDelete }: {{pascalCase name
                   <Button
                     type="link"
                     size="small"
+                    data-testid="{{kebabCase name}}-edit-btn"
                     icon={<Pencil className="w-4 h-4" />}
                     onClick={() => onEdit(item)}
                   >
@@ -61,6 +64,7 @@ export const {{pascalCase name}}Table = ({ onEdit, onDelete }: {{pascalCase name
                     type="link"
                     size="small"
                     danger
+                    data-testid="{{kebabCase name}}-delete-btn"
                     icon={<Trash2 className="w-4 h-4" />}
                     onClick={() => onDelete(item)}
                   >
@@ -84,12 +88,14 @@ export const {{pascalCase name}}Table = ({ onEdit, onDelete }: {{pascalCase name
   }
 
   return (
-    <Table<{{pascalCase name}}>
-      rowKey="id"
-      columns={tableColumns}
-      dataSource={{lb}}{{camelCase (pluralize name)}} ?? []{{rb}}
-      loading={isLoading}
-      pagination={false}
-    />
+    <div data-testid="{{kebabCase name}}-table">
+      <Table<{{pascalCase name}}>
+        rowKey="id"
+        columns={tableColumns}
+        dataSource={{lb}}{{camelCase (pluralize name)}} ?? []{{rb}}
+        loading={isLoading}
+        pagination={false}
+      />
+    </div>
   );
 };
