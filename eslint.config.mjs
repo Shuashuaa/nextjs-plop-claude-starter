@@ -1,6 +1,7 @@
 import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
+import requireTestid from "./eslint-rules/require-testid.mjs";
 
 const eslintConfig = defineConfig([
   ...nextVitals,
@@ -23,8 +24,16 @@ const eslintConfig = defineConfig([
     },
   },
   {
-    files: ["plopfile.mjs"],
+    files: ["plopfile.mjs", "eslint-rules/**"],
     rules: { "import/no-anonymous-default-export": "off" },
+  },
+  // Local rule: enforce the data-testid E2E contract on form controls and
+  // primary/submit buttons. Starts at "warn"; promote to "error" once the tree
+  // is clean. See eslint-rules/require-testid.mjs.
+  {
+    files: ["**/*.{tsx,jsx}"],
+    plugins: { ecv: { rules: { "require-testid": requireTestid } } },
+    rules: { "ecv/require-testid": "warn" },
   },
 ]);
 
