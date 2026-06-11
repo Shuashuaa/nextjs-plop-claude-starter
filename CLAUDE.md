@@ -15,7 +15,7 @@ Generators (`plopfile.mjs`, templates in `stamps/`):
 
 | Command | Creates |
 |---|---|
-| `npx plop Resource "<Name>"` | `features/<name>/` — schema + service + hooks + index. The service's `getAll` follows the ECV `nextToken` list-pagination cursor until exhausted (bounded by `MAX_LIST_PAGES = 50`) — a single-page fetch would silently cap the UI at the backend's first page. Cursor key adjustable in the `(wiring)` zone. |
+| `npx plop Resource "<Name>"` | `features/<name>/` — schema + service + hooks + index. The service's `getAll` follows the ECV `nextToken` list-pagination cursor until exhausted (bounded by `MAX_LIST_PAGES = 50`) — a single-page fetch would silently cap the UI at the backend's first page. Cursor key adjustable in the `(wiring)` zone. Hook stamps derive single-item identifiers via `singularize` and list identifiers via `pluralize` (`useUser`/`useUsers`, detail key `["user", id]` vs list `["users"]`), so an already-plural feature name (e.g. `users`) can't emit colliding exports. |
 | `npx plop Form "<Name>"` | `components/<Name>Form.tsx` |
 | `npx plop Table "<Name>"` | `components/<Name>Table.tsx` — AntD Table, simple display |
 | `npx plop DataTable "<Name>"` | `components/<Name>DataTable.tsx` — AntD Table, sort/filter/paginate |
@@ -91,7 +91,7 @@ FE owns the testids, the tools that enforce them, and the shared POM base; QA ow
 
 **Dev (FE) duties:**
 
-- **Scaffold via Plop** — `plopfile.mjs` + `stamps/` (via `fe-build` → `fe-agent`).
+- **Scaffold via Plop** — `plopfile.mjs` + `stamps/` (the `ecv-frontend` skill's scaffold-then-fill loop).
 - **Own + emit the testid contract** — stamps bake `data-testid` (derived from the kebab name) into Form / Table / DataTable / Manager / page.
 - **Own the POM templates + committed base** — all `stamps/e2e/*` templates (`pom.hbs`, `feature.spec.hbs`, `auth.spec.hbs`, `auth-pom.hbs`) + the committed `e2e/pom/CrudPage.ts` base & `e2e/auth.setup.ts`. QA extends/fills the generated output, never hand-edits these.
 - **Lint missing/malformed IDs** — `ecv/require-testid` (in `npm run lint`); **detect duplicates** — `npm run lint:testids`. Both gated by `finalize-frontend` (Step 1 + Step 1b).
@@ -153,6 +153,6 @@ Specs never hold selectors — they call **Page Object** methods. The POM is the
 ### QA workflow
 
 - **`qa-e2e` skill** — how-to for authoring/running/triaging specs and the testid contract.
-- **`qa-agent`** — autonomous runner: scaffolds the spec via `npx plop E2E`, fills only the `AI GENERATION ZONE`, runs Playwright, triages, and syncs `E2E_TEST_PLAN.md`. It never edits app code or testids to force a green — defects and missing testids are reported, not patched.
+- **The QA loop** (per `qa-e2e`): scaffold the spec via `npx plop E2E`, fill only the `AI GENERATION ZONE`, run Playwright, triage, sync `E2E_TEST_PLAN.md`. Never edit app code or testids to force a green — defects and missing testids are reported, not patched.
 - **`E2E_TEST_PLAN.md`** (root) is the living coverage index; `check-e2e-coverage` cross-references it against `e2e/*.spec.ts`.
 - Backend-dependent tests skip gracefully (`test.skip`) when the API is unreachable — never silent-pass. The smoke tests need no backend and adapt to the table kind: every spec asserts `<name>-page` loads; the "New opens modal" smoke is emitted only when a Manager exists (DataTable/Table), so a `table=None` page gets the page-load check alone. The form-field smoke is schema-agnostic — it matches `[data-testid^="<name>-field-"]` rather than a specific key.
