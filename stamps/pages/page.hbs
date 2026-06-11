@@ -3,6 +3,8 @@
  * 1. Keep this a thin server component — DO NOT add "use client" or data fetching.
  * 2. Compose existing components. Put interactive logic in client components, not here.
  * 3. Add page-level UI (actions, filters) only in the AI GENERATION ZONE.
+ * 4. KEEP data-testid="{{kebabCase name}}-page" on <main> — the E2E contract a
+ *    no-backend smoke test binds to (esp. for table=None placeholder pages).
  */
 {{#if managerComponent}}
 import { {{managerComponent}} } from "@/components/{{managerComponent}}";
@@ -12,7 +14,7 @@ import { {{tableComponent}} } from "@/components/{{tableComponent}}";
 
 export default function {{pascalCase name}}Page() {
   return (
-    <main className="bg-slate-50 p-6 min-h-screen">
+    <main className="bg-slate-50 p-6 min-h-screen" data-testid="{{kebabCase name}}-page">
       <div className="flex items-center justify-between mb-6">
         <div>
           {/* Plain HTML headings — this is a Server Component, so we avoid

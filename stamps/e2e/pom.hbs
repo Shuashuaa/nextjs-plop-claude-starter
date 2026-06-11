@@ -1,0 +1,39 @@
+import { type Page } from "@playwright/test";
+import { CrudPage } from "./CrudPage";
+
+/**
+ * [AI GUARDRAIL DIRECTIVE] — Page Object for the {{titleCase (pluralize name)}} feature.
+ *
+ * Extends CrudPage, which already binds the standard testid contract:
+ *   {{kebabCase name}}-page / -new-btn / -form / -form-submit / -field-<key> /
+ *   -table / -search / -edit-btn / -delete-btn
+ * and the generic actions: goto, openCreate, create, editFirst, deleteFirst,
+ * fillFields, searchFor, isBackendDown. DO NOT re-declare any of those — inherit them.
+ *
+ * QA owns this file. Add ONLY feature-specific helpers in the AI GENERATION ZONE
+ * (e.g. a typed create() for this feature's real fields, or a domain assertion).
+ * The constructor wires the kebab-case name — do not change it.
+ */
+export class {{pascalCase name}}Page extends CrudPage {
+  constructor(page: Page) {
+    super(page, "{{kebabCase name}}");
+  }
+
+  /* ======================================================================
+   * AI GENERATION ZONE: feature-specific helpers.
+   * @AI_TASK Add typed helpers for THIS feature's schema. Example:
+   *   async createSample(): Promise<void> {
+   *     await this.create({ name: "Sample {{titleCase name}}" });
+   *   }
+   * Inherit everything generic from CrudPage — do not duplicate it here.
+   *
+   * Non-text fields: CrudPage.fillFields() uses `.fill()` (text/number inputs
+   * only). If this feature has an AntD Select / DatePicker / Checkbox field,
+   * OVERRIDE setField for those keys so create()/editFirst() still work:
+   *   protected async setField(key: string, value: string): Promise<void> {
+   *     if (key === "status") { await this.field(key).click(); ... }
+   *     else await super.setField(key, value);
+   *   }
+   * ====================================================================== */
+  /* ===================== END AI GENERATION ZONE ========================= */
+}

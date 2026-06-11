@@ -16,6 +16,9 @@ import { Create{{pascalCase name}}Schema, type Create{{pascalCase name}}Input } 
  *    Form.Item). Wire every input through <Controller name="fieldName"> with exact
  *    schema keys, and surface errors via Form.Item validateStatus/help.
  * 4. Use AntD inputs (Input, InputNumber, Select, DatePicker, etc.) — no inline styles.
+ * 5. data-testid attrs are the E2E contract QA specs bind to. KEEP the form/submit
+ *    testids. For every field you add, set data-testid="{{kebabCase name}}-field-<schemaKey>"
+ *    on its input so the qa-agent can target it deterministically.
  */
 
 interface {{pascalCase name}}FormProps {
@@ -45,7 +48,7 @@ export const {{pascalCase name}}Form = ({ onSubmit, defaultValues }: {{pascalCas
   };
 
   return (
-    <form onSubmit={handleSubmit(handleFormSubmit)}>
+    <form onSubmit={handleSubmit(handleFormSubmit)} data-testid="{{kebabCase name}}-form">
       {/* component={false} => no nested <form>; Form is layout/context only. */}
       <Form component={false} layout="vertical">
         {serverError && (
@@ -55,7 +58,8 @@ export const {{pascalCase name}}Form = ({ onSubmit, defaultValues }: {{pascalCas
         {/* ==================================================================
           * AI GENERATION ZONE: one <Controller> + <Form.Item> block per field.
           * @AI_TASK: Mirror this block for each Create{{pascalCase name}}Schema field.
-          *           Keep Controller `name` identical to the schema key.
+          *           Keep Controller `name` identical to the schema key, and set
+          *           data-testid="{{kebabCase name}}-field-<key>" on the input.
           * ================================================================== */}
         <Controller
           name="name"
@@ -67,13 +71,19 @@ export const {{pascalCase name}}Form = ({ onSubmit, defaultValues }: {{pascalCas
               validateStatus={errors.name ? "error" : undefined}
               help={errors.name?.message}
             >
-              <Input {...field} />
+              <Input {...field} data-testid="{{kebabCase name}}-field-name" />
             </Form.Item>
           )}
         />
         {/* ===================== END AI GENERATION ZONE ===================== */}
 
-        <Button type="primary" htmlType="submit" loading={isSubmitting} block>
+        <Button
+          type="primary"
+          htmlType="submit"
+          loading={isSubmitting}
+          block
+          data-testid="{{kebabCase name}}-form-submit"
+        >
           Save
         </Button>
       </Form>

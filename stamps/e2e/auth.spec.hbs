@@ -1,0 +1,60 @@
+import { test, expect } from "@playwright/test";
+import { AuthPage } from "./pom/AuthPage";
+
+/**
+ * [AI GUARDRAIL DIRECTIVE] — E2E spec for the Auth (Cognito) login flow.
+ *
+ * 1. Selectors live in AuthPage (fixed auth-* testids the login-page stamp emits).
+ *    DO NOT use raw text/CSS selectors here — call AuthPage methods.
+ * 2. Serial + shared page (playwright.config.ts: workers=1). DO NOT reconfigure.
+ * 3. The login form renders with NO backend — the smoke tests below need no creds.
+ *    Real sign-in is data-dependent: it needs Amplify configured + DEV creds, so it
+ *    MUST skip gracefully (test.skip) when E2E_USERNAME/E2E_PASSWORD are unset.
+ * 4. Point creds at DEV Cognito only (.claude/rules/deployment.md). Never prod.
+ */
+
+test.describe("Auth", () => {
+  test("login page renders the sign-in form", async ({ page }) => {
+    const auth = new AuthPage(page);
+    await auth.goto();
+    await expect(auth.heading()).toBeVisible();
+    await expect(auth.email()).toBeVisible();
+    await expect(auth.password()).toBeVisible();
+    await expect(auth.submit()).toBeVisible();
+  });
+
+  test("switching to Sign Up reveals the registration fields", async ({ page }) => {
+    const auth = new AuthPage(page);
+    await auth.goto();
+    await auth.openSignUp();
+    await expect(auth.signupName()).toBeVisible();
+    await expect(auth.signupConfirm()).toBeVisible();
+    await expect(auth.signupSubmit()).toBeVisible();
+  });
+
+  test("rejected credentials surface the status alert", async ({ page }) => {
+    const auth = new AuthPage(page);
+    await auth.goto();
+    // Works in BOTH states: with Amplify wired, bad creds throw an auth error;
+    // with no amplify_outputs configured the call throws a config error. Either
+    // lands in auth-status, so this asserts the Alert appears — not its message.
+    await auth.signIn("nobody@example.com", "wrong-password-123");
+    await expect(auth.status()).toBeVisible({ timeout: 15_000 });
+  });
+
+  /* ======================================================================
+   * AI GENERATION ZONE: authenticated flow (needs DEV creds).
+   * @AI_TASK Implement a real sign-in ONLY when creds are present:
+   *   const user = process.env.E2E_USERNAME;
+   *   const pass = process.env.E2E_PASSWORD;
+   *   test.skip(!user || !pass, "no E2E creds — skipping authenticated login");
+   *   const auth = new AuthPage(page);
+   *   await auth.goto();
+   *   await auth.signIn(user!, pass!);
+   *   await page.waitForURL((url) => new URL(url).pathname === "/", { timeout: 15_000 });
+   * Sign-up / confirm need a disposable inbox for the emailed code — out of scope
+   * unless one is wired. See .claude/rules/coding.md › Testing.
+   * ====================================================================== */
+  // test("valid credentials sign in and redirect home", async ({ page }) => { /* ... */ });
+  /* ===================== END AI GENERATION ZONE ========================= */
+});

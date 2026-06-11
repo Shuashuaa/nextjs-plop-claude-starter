@@ -19,6 +19,7 @@ export default function (plop) {
       "components/AmplifySetup.tsx",
       "hooks/useAuth.ts",
       "app/login/page.tsx",
+      "e2e/pom/AuthPage.ts",
     ];
     const cwd = process.cwd();
     const existing = targets.filter((f) => fs.existsSync(path.join(cwd, f)));
@@ -115,7 +116,15 @@ ${
 
   4. Verify:
        npm run dev    # visit /${kebab}
-
+${
+  answers.e2e
+    ? `
+  5. E2E (QA): fill the CRUD zone in e2e/${kebab}.spec.ts, then:
+       npm run test:e2e        # smoke tests pass with no backend
+       (or run the qa-agent to author + run + triage)
+`
+    : ""
+}
   Edit ONLY inside the [AI GENERATION ZONE] markers. Do not rename
   exports, change signatures, or swap the \`api\` client.
 `;
@@ -243,6 +252,48 @@ ${
     ],
   });
 
+  // ─── E2E ─────────────────────────────────────────────────────────────────────
+  // Creates: Playwright spec skeleton in e2e/<name>.spec.ts. Binds to the
+  // data-testid contract emitted by the Form/Table/Manager stamps. QA fills the
+  // data-dependent CRUD inside the AI GENERATION ZONE (see qa-e2e skill / qa-agent).
+  plop.setGenerator("E2E", {
+    description: "Playwright E2E spec skeleton (testid-bound CRUD smoke + CRUD zone)",
+    prompts: [
+      {
+        type: "input",
+        name: "name",
+        message: "Feature / route name to test (e.g. Product)?",
+      },
+      {
+        type: "list",
+        name: "table",
+        message: "What does this feature render? (gates which smoke tests emit)",
+        default: "datatable",
+        choices: [
+          { name: "DataTable + Manager — New/modal + search smoke", value: "datatable" },
+          { name: "Table + Manager — New/modal smoke (no search)", value: "table" },
+          { name: "None — page-load smoke only (placeholder/custom page)", value: "none" },
+        ],
+      },
+    ],
+    actions: (answers) => [
+      {
+        type: "add",
+        path: "e2e/pom/{{pascalCase name}}Page.ts",
+        templateFile: "stamps/e2e/pom.hbs",
+      },
+      {
+        type: "add",
+        path: "e2e/{{kebabCase name}}.spec.ts",
+        templateFile: "stamps/e2e/feature.spec.hbs",
+        data: {
+          hasManager: answers.table !== "none",
+          isDataTable: answers.table === "datatable",
+        },
+      },
+    ],
+  });
+
   // ─── Feature ─────────────────────────────────────────────────────────────────
   // One-shot: Resource + Form + Table + Page
   plop.setGenerator("Feature", {
@@ -263,6 +314,12 @@ ${
           { name: "Table — AntD Table, simple display", value: "table" },
           { name: "None — no table component", value: "none" },
         ],
+      },
+      {
+        type: "confirm",
+        name: "e2e",
+        message: "Scaffold a Playwright E2E spec (e2e/<name>.spec.ts)?",
+        default: true,
       },
     ],
     actions: (answers) => {
@@ -352,6 +409,24 @@ ${
       // Register nav link in app/page.tsx.
       actions.push(navInjectAction());
 
+      // E2E spec skeleton + its Page Object — testid-bound CRUD smoke + a zone QA
+      // fills (opt-out). Pass the table kind so the spec emits only the smoke tests
+      // that apply: hasManager gates the New/modal test; None → page-load check only.
+      // The POM (extends CrudPage) carries the selectors; the spec calls its methods.
+      if (answers.e2e) {
+        actions.push({
+          type: "add",
+          path: "e2e/pom/{{pascalCase name}}Page.ts",
+          templateFile: "stamps/e2e/pom.hbs",
+        });
+        actions.push({
+          type: "add",
+          path: "e2e/{{kebabCase name}}.spec.ts",
+          templateFile: "stamps/e2e/feature.spec.hbs",
+          data: { hasManager: hasTable, isDataTable: wantsDataTable },
+        });
+      }
+
       // Post-scaffold guidance — what the human fills in next, in order.
       actions.push({ type: "printFeatureNextSteps" });
 
@@ -426,6 +501,22 @@ ${
         type: "add",
         path: "app/login/page.tsx",
         templateFile: "stamps/auth/login-page.hbs",
+      },
+      // Page Object for the login singleton — generated WITH the page + spec so the
+      // page, its spec, and this POM ship as one unit (no dangling POM in a no-auth
+      // project). FE-owned contract infra; QA fills only the auth.spec AI zone.
+      {
+        type: "add",
+        path: "e2e/pom/AuthPage.ts",
+        templateFile: "stamps/e2e/auth-pom.hbs",
+      },
+      // E2E spec for the login flow — testid-bound to the login-page stamp.
+      // Fixed route (/login), singleton, so it ships with the Auth scaffold
+      // (no name arg needed). The qa-agent runs + fills its AI GENERATION ZONE.
+      {
+        type: "add",
+        path: "e2e/auth.spec.ts",
+        templateFile: "stamps/e2e/auth.spec.hbs",
       },
       // Wire AmplifySetup into layout.tsx
       {

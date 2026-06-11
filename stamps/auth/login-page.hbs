@@ -99,6 +99,7 @@ export default function LoginPage() {
             <Alert
               className="mb-4"
               showIcon
+              data-testid="auth-status"
               type={status.type === 'error' ? 'error' : 'success'}
               message={status.message}
             />
@@ -113,7 +114,7 @@ export default function LoginPage() {
                   rules={{lb}}{ required: 'Email is required.' }{{rb}}
                   render={({ field }) => (
                     <Form.Item label="Email" required validateStatus={errors.email ? 'error' : undefined} help={errors.email?.message}>
-                      <Input {...field} type="email" autoComplete="email" placeholder="you@example.com" />
+                      <Input {...field} data-testid="auth-email" type="email" autoComplete="email" placeholder="you@example.com" />
                     </Form.Item>
                   )}
                 />
@@ -123,11 +124,11 @@ export default function LoginPage() {
                   rules={{lb}}{ required: 'Password is required.' }{{rb}}
                   render={({ field }) => (
                     <Form.Item label="Password" required validateStatus={errors.password ? 'error' : undefined} help={errors.password?.message}>
-                      <Input.Password {...field} autoComplete="current-password" placeholder="••••••••" />
+                      <Input.Password {...field} data-testid="auth-password" autoComplete="current-password" placeholder="••••••••" />
                     </Form.Item>
                   )}
                 />
-                <Button type="primary" htmlType="submit" loading={isSubmitting} block>Sign In</Button>
+                <Button type="primary" htmlType="submit" loading={isSubmitting} block data-testid="auth-submit">Sign In</Button>
               </Form>
             </form>
           )}
@@ -141,7 +142,7 @@ export default function LoginPage() {
                   rules={{lb}}{ required: 'Name is required.' }{{rb}}
                   render={({ field }) => (
                     <Form.Item label="Name" required validateStatus={errors.name ? 'error' : undefined} help={errors.name?.message}>
-                      <Input {...field} autoComplete="name" placeholder="Jane Doe" />
+                      <Input {...field} data-testid="auth-signup-name" autoComplete="name" placeholder="Jane Doe" />
                     </Form.Item>
                   )}
                 />
@@ -151,7 +152,7 @@ export default function LoginPage() {
                   rules={{lb}}{ required: 'Email is required.' }{{rb}}
                   render={({ field }) => (
                     <Form.Item label="Email" required validateStatus={errors.email ? 'error' : undefined} help={errors.email?.message}>
-                      <Input {...field} type="email" autoComplete="email" placeholder="you@example.com" />
+                      <Input {...field} data-testid="auth-signup-email" type="email" autoComplete="email" placeholder="you@example.com" />
                     </Form.Item>
                   )}
                 />
@@ -161,7 +162,7 @@ export default function LoginPage() {
                   rules={{lb}}{ required: 'Password is required.', minLength: { value: 8, message: 'Min 8 characters.' } }{{rb}}
                   render={({ field }) => (
                     <Form.Item label="Password" required validateStatus={errors.password ? 'error' : undefined} help={errors.password?.message}>
-                      <Input.Password {...field} autoComplete="new-password" placeholder="••••••••" />
+                      <Input.Password {...field} data-testid="auth-signup-password" autoComplete="new-password" placeholder="••••••••" />
                       <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1">
                         {pwRules.map(({ label, met }) => (
                           <span key={label} className={`text-xs transition-colors ${met ? 'text-green-500' : 'text-zinc-400'}`}>
@@ -178,11 +179,11 @@ export default function LoginPage() {
                   rules={{lb}}{ required: 'Please confirm your password.', validate: (val) => val === getValues('password') || 'Passwords do not match.' }{{rb}}
                   render={({ field }) => (
                     <Form.Item label="Confirm Password" required validateStatus={errors.confirmPassword ? 'error' : undefined} help={errors.confirmPassword?.message}>
-                      <Input.Password {...field} autoComplete="new-password" placeholder="••••••••" />
+                      <Input.Password {...field} data-testid="auth-signup-confirm" autoComplete="new-password" placeholder="••••••••" />
                     </Form.Item>
                   )}
                 />
-                <Button type="primary" htmlType="submit" loading={isSubmitting} block>Create Account</Button>
+                <Button type="primary" htmlType="submit" loading={isSubmitting} block data-testid="auth-signup-submit">Create Account</Button>
               </Form>
             </form>
           )}
@@ -198,6 +199,7 @@ export default function LoginPage() {
                     <Form.Item label="Verification Code" required validateStatus={errors.code ? 'error' : undefined} help={errors.code?.message}>
                       <Input
                         {...field}
+                        data-testid="auth-confirm-code"
                         inputMode="numeric"
                         maxLength={6}
                         placeholder="123456"
@@ -207,7 +209,7 @@ export default function LoginPage() {
                     </Form.Item>
                   )}
                 />
-                <Button type="primary" htmlType="submit" loading={isSubmitting} block>Confirm Account</Button>
+                <Button type="primary" htmlType="submit" loading={isSubmitting} block data-testid="auth-confirm-submit">Confirm Account</Button>
                 <Button type="link" block className="mt-2" onClick={() => switchView('signup')}>Back to sign up</Button>
               </Form>
             </form>
