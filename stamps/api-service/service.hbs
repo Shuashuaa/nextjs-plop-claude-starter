@@ -28,6 +28,10 @@ import {
  *   - Set UPDATE_METHOD to "put" or "patch" to match the backend.
  *   - unwrapItem reads `item` ({ message, item }); unwrapList reads `data`
  *     ({ data: [...], nextToken, count }). Change the keys if they differ.
+ *   - The list endpoint is assumed to paginate with a `nextToken` cursor
+ *     (ECV convention); fetchAllListPages follows it until exhausted. If the
+ *     backend uses a different cursor key (or none), adjust it here — a
+ *     single-page getAll silently caps the UI at the first page.
  * ========================================================================== */
 const ROUTES = {
   list: "/{{pluralize (kebabCase name)}}",
@@ -45,6 +49,28 @@ const unwrapItem = (data: unknown): unknown =>
   (data as { item?: unknown })?.item ?? data;
 const unwrapList = (data: unknown): unknown =>
   (data as { data?: unknown })?.data ?? data;
+
+// The list endpoint paginates and returns a `nextToken` cursor; a single
+// request only ever yields the first page. Follow the cursor until exhausted
+// so getAll() returns the full collection. MAX_LIST_PAGES bounds the loop in
+// case the backend ever returns a non-advancing token.
+const MAX_LIST_PAGES = 50;
+
+const fetchAllListPages = async (): Promise<unknown[]> => {
+  const items: unknown[] = [];
+  let nextToken: string | undefined;
+  for (let page = 0; page < MAX_LIST_PAGES; page++) {
+    const req = nextToken
+      ? api.url(ROUTES.list).query({ nextToken })
+      : api.url(ROUTES.list);
+    const body = (await req.get().json()) as { nextToken?: string };
+    const rows = unwrapList(body);
+    if (Array.isArray(rows)) items.push(...rows);
+    nextToken = body?.nextToken;
+    if (!nextToken) break;
+  }
+  return items;
+};
 /* ===================== END AI GENERATION ZONE (wiring) =================== */
 
 export const {{camelCase name}}Service = {
@@ -54,8 +80,7 @@ export const {{camelCase name}}Service = {
   },
 
   getAll: async (): Promise<{{pascalCase name}}[]> => {
-    const data = await api.url(ROUTES.list).get().json();
-    return z.array({{pascalCase name}}Schema).parse(unwrapList(data));
+    return z.array({{pascalCase name}}Schema).parse(await fetchAllListPages());
   },
 
   create: async (payload: Create{{pascalCase name}}Input): Promise<{{pascalCase name}}> => {
