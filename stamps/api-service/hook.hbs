@@ -12,9 +12,9 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { {{camelCase name}}Service } from "./{{camelCase name}}.service";
 import { type Create{{pascalCase name}}Input, type Update{{pascalCase name}}Input } from "./{{camelCase name}}.schema";
 
-export const use{{pascalCase name}} = (id: string | null) => {
+export const use{{pascalCase (singularize name)}} = (id: string | null) => {
   return useQuery({
-    queryKey: ["{{kebabCase name}}", id],
+    queryKey: ["{{kebabCase (singularize name)}}", id],
     queryFn: () => {{camelCase name}}Service.getById(id!),
     enabled: !!id,
   });
@@ -27,7 +27,7 @@ export const use{{pluralize (pascalCase name)}} = () => {
   });
 };
 
-export const useCreate{{pascalCase name}} = () => {
+export const useCreate{{pascalCase (singularize name)}} = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (payload: Create{{pascalCase name}}Input) =>
@@ -38,19 +38,19 @@ export const useCreate{{pascalCase name}} = () => {
   });
 };
 
-export const useUpdate{{pascalCase name}} = () => {
+export const useUpdate{{pascalCase (singularize name)}} = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ id, payload }: { id: string; payload: Update{{pascalCase name}}Input }) =>
       {{camelCase name}}Service.update(id, payload),
     onSuccess: (_, { id }) => {
-      queryClient.invalidateQueries({ queryKey: ["{{kebabCase name}}", id] });
+      queryClient.invalidateQueries({ queryKey: ["{{kebabCase (singularize name)}}", id] });
       queryClient.invalidateQueries({ queryKey: ["{{pluralize (kebabCase name)}}"] });
     },
   });
 };
 
-export const useDelete{{pascalCase name}} = () => {
+export const useDelete{{pascalCase (singularize name)}} = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => {{camelCase name}}Service.delete(id),
