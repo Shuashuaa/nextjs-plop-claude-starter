@@ -32,7 +32,7 @@ Singleton login page — fixed `auth-*` testids (not name-parameterized).
 
 ## Features
 
-<!-- qa-agent / FE devs append a section per feature. Template: -->
+<!-- QA / FE devs append a section per feature. Template: -->
 <!--
 ## <Feature>
 

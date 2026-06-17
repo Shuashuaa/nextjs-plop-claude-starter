@@ -8,8 +8,11 @@ export default function (plop) {
   plop.setHelper("lb", () => "{");
   plop.setHelper("rb", () => "}");
 
-  // Pluralize helper
+  // Pluralize / singularize helpers. Stamps derive list identifiers via
+  // pluralize and single-item identifiers via singularize so an already-plural
+  // feature name (e.g. "users") can't collide (useUsers list vs useUser detail).
   plop.setHelper("pluralize", (text) => inflection.pluralize(text));
+  plop.setHelper("singularize", (text) => inflection.singularize(text));
 
   // ─── Custom Action: Auth Existence Gate ──────────────────────────────────────
   plop.setActionType("checkAuthExists", function (_answers, _config, _plop) {
@@ -65,12 +68,25 @@ export default function (plop) {
   // Page / Feature generators register a nav <Link> on the Dashboard via the
   // PLOP_INJECT_LINK marker in app/page.tsx. Routes are file-based — no Route
   // table to inject into — so this is the only marker the generators touch.
+  // The `import Link` is injected on first use (idempotent) so the pristine
+  // Dashboard carries no unused import.
   const navInjectAction = () => ({
     type: "modify",
     path: "app/page.tsx",
-    pattern: /(\{\/\* PLOP_INJECT_LINK \*\/\})/,
-    template:
-      '<Link href="/{{kebabCase name}}" className="text-sm text-blue-600 hover:text-blue-700">{{titleCase (pluralize name)}}</Link>\n            $1',
+    transform: (content, answers) => {
+      const link = plop.renderString(
+        '<Link href="/{{kebabCase name}}" className="text-sm text-blue-600 hover:text-blue-700">{{titleCase (pluralize name)}}</Link>',
+        answers,
+      );
+      let next = content.replace(
+        /(\{\/\* PLOP_INJECT_LINK \*\/\})/,
+        `${link}\n            $1`,
+      );
+      if (!/^import Link from "next\/link";$/m.test(next)) {
+        next = `import Link from "next/link";\n${next}`;
+      }
+      return next;
+    },
   });
 
   // ─── Custom Action: Feature Next-Steps Notes ─────────────────────────────────
@@ -78,6 +94,7 @@ export default function (plop) {
     const pascal = plop.getHelper("pascalCase")(answers.name);
     const camel = plop.getHelper("camelCase")(answers.name);
     const kebab = plop.getHelper("kebabCase")(answers.name);
+    const kebabPlural = plop.getHelper("pluralize")(kebab);
     const tableFile =
       answers.table === "datatable"
         ? `components/${pascal}DataTable.tsx`
@@ -89,6 +106,10 @@ export default function (plop) {
 ╔══════════════════════════════════════════════════════════════╗
 ║  ${pascal} scaffolded. Fill the AI GENERATION ZONES — in order: ║
 ╚══════════════════════════════════════════════════════════════╝
+
+  0. Shape FIRST — capture a REAL backend row so the schema isn't guessed:
+       curl "$NEXT_PUBLIC_API_URL/${kebabPlural}" | jq ".data[0]"
+       paste it into features/${camel}/${camel}.mock.ts, then make the schema match it.
 
   1. Fields — define the real resource shape:
        features/${camel}/${camel}.schema.ts   (replace placeholder \`name\`)
@@ -121,7 +142,7 @@ ${
     ? `
   5. E2E (QA): fill the CRUD zone in e2e/${kebab}.spec.ts, then:
        npm run test:e2e        # smoke tests pass with no backend
-       (or run the qa-agent to author + run + triage)
+       (or follow the qa-e2e skill to author + run + triage)
 `
     : ""
 }
@@ -158,6 +179,11 @@ ${
         type: "add",
         path: "features/{{camelCase name}}/use{{pascalCase name}}.ts",
         templateFile: "stamps/api-service/hook.hbs",
+      },
+      {
+        type: "add",
+        path: "features/{{camelCase name}}/{{camelCase name}}.mock.ts",
+        templateFile: "stamps/api-service/mock.hbs",
       },
       {
         type: "add",
@@ -255,7 +281,7 @@ ${
   // ─── E2E ─────────────────────────────────────────────────────────────────────
   // Creates: Playwright spec skeleton in e2e/<name>.spec.ts. Binds to the
   // data-testid contract emitted by the Form/Table/Manager stamps. QA fills the
-  // data-dependent CRUD inside the AI GENERATION ZONE (see qa-e2e skill / qa-agent).
+  // data-dependent CRUD inside the AI GENERATION ZONE (see qa-e2e skill).
   plop.setGenerator("E2E", {
     description: "Playwright E2E spec skeleton (testid-bound CRUD smoke + CRUD zone)",
     prompts: [
@@ -356,6 +382,11 @@ ${
           type: "add",
           path: "features/{{camelCase name}}/use{{pascalCase name}}.ts",
           templateFile: "stamps/api-service/hook.hbs",
+        },
+        {
+          type: "add",
+          path: "features/{{camelCase name}}/{{camelCase name}}.mock.ts",
+          templateFile: "stamps/api-service/mock.hbs",
         },
         {
           type: "add",
@@ -512,7 +543,7 @@ ${
       },
       // E2E spec for the login flow — testid-bound to the login-page stamp.
       // Fixed route (/login), singleton, so it ships with the Auth scaffold
-      // (no name arg needed). The qa-agent runs + fills its AI GENERATION ZONE.
+      // (no name arg needed). QA runs + fills its AI GENERATION ZONE (qa-e2e skill).
       {
         type: "add",
         path: "e2e/auth.spec.ts",

@@ -18,7 +18,7 @@ import { Create{{pascalCase name}}Schema, type Create{{pascalCase name}}Input } 
  * 4. Use AntD inputs (Input, InputNumber, Select, DatePicker, etc.) — no inline styles.
  * 5. data-testid attrs are the E2E contract QA specs bind to. KEEP the form/submit
  *    testids. For every field you add, set data-testid="{{kebabCase name}}-field-<schemaKey>"
- *    on its input so the qa-agent can target it deterministically.
+ *    on its input so QA specs can target it deterministically.
  */
 
 interface {{pascalCase name}}FormProps {
@@ -52,7 +52,7 @@ export const {{pascalCase name}}Form = ({ onSubmit, defaultValues }: {{pascalCas
       {/* component={false} => no nested <form>; Form is layout/context only. */}
       <Form component={false} layout="vertical">
         {serverError && (
-          <Alert type="error" showIcon message={serverError} className="mb-4" />
+          <Alert type="error" showIcon title={serverError} className="mb-4" />
         )}
 
         {/* ==================================================================

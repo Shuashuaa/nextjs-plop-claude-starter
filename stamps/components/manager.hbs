@@ -3,7 +3,7 @@
 /**
  * [AI GUARDRAIL DIRECTIVE]
  * 1. This client component owns CRUD UI state (create/edit modal, delete confirm)
- *    and wires the use{{pascalCase name}} mutation hooks. DO NOT fetch data here —
+ *    and wires the use{{pascalCase (singularize name)}} mutation hooks. DO NOT fetch data here —
  *    the table component owns the list query.
  * 2. DELETE works out of the box (id only, confirmed via App modal) — keep its flow.
  * 3. CREATE/EDIT reuse the same <{{pascalCase name}}Form/> inside an AntD <Modal>. The
@@ -17,9 +17,9 @@ import { useState } from "react";
 import { Plus } from "lucide-react";
 import { App, Button, Modal } from "antd";
 import {
-  useCreate{{pascalCase name}},
-  useUpdate{{pascalCase name}},
-  useDelete{{pascalCase name}},
+  useCreate{{pascalCase (singularize name)}},
+  useUpdate{{pascalCase (singularize name)}},
+  useDelete{{pascalCase (singularize name)}},
   type {{pascalCase name}},
   type Create{{pascalCase name}}Input,
 } from "@/features/{{camelCase name}}";
@@ -30,9 +30,9 @@ type Mode = "create" | "edit" | null;
 
 export const {{pascalCase name}}Manager = () => {
   const { modal } = App.useApp();
-  const createMutation = useCreate{{pascalCase name}}();
-  const updateMutation = useUpdate{{pascalCase name}}();
-  const deleteMutation = useDelete{{pascalCase name}}();
+  const createMutation = useCreate{{pascalCase (singularize name)}}();
+  const updateMutation = useUpdate{{pascalCase (singularize name)}}();
+  const deleteMutation = useDelete{{pascalCase (singularize name)}}();
 
   const [mode, setMode] = useState<Mode>(null);
   const [selected, setSelected] = useState<{{pascalCase name}} | null>(null);
