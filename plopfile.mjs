@@ -94,6 +94,7 @@ export default function (plop) {
     const pascal = plop.getHelper("pascalCase")(answers.name);
     const camel = plop.getHelper("camelCase")(answers.name);
     const kebab = plop.getHelper("kebabCase")(answers.name);
+    const kebabPlural = plop.getHelper("pluralize")(kebab);
     const tableFile =
       answers.table === "datatable"
         ? `components/${pascal}DataTable.tsx`
@@ -105,6 +106,10 @@ export default function (plop) {
 ╔══════════════════════════════════════════════════════════════╗
 ║  ${pascal} scaffolded. Fill the AI GENERATION ZONES — in order: ║
 ╚══════════════════════════════════════════════════════════════╝
+
+  0. Shape FIRST — capture a REAL backend row so the schema isn't guessed:
+       curl "$NEXT_PUBLIC_API_URL/${kebabPlural}" | jq ".data[0]"
+       paste it into features/${camel}/${camel}.mock.ts, then make the schema match it.
 
   1. Fields — define the real resource shape:
        features/${camel}/${camel}.schema.ts   (replace placeholder \`name\`)
@@ -174,6 +179,11 @@ ${
         type: "add",
         path: "features/{{camelCase name}}/use{{pascalCase name}}.ts",
         templateFile: "stamps/api-service/hook.hbs",
+      },
+      {
+        type: "add",
+        path: "features/{{camelCase name}}/{{camelCase name}}.mock.ts",
+        templateFile: "stamps/api-service/mock.hbs",
       },
       {
         type: "add",
@@ -372,6 +382,11 @@ ${
           type: "add",
           path: "features/{{camelCase name}}/use{{pascalCase name}}.ts",
           templateFile: "stamps/api-service/hook.hbs",
+        },
+        {
+          type: "add",
+          path: "features/{{camelCase name}}/{{camelCase name}}.mock.ts",
+          templateFile: "stamps/api-service/mock.hbs",
         },
         {
           type: "add",

@@ -1,0 +1,32 @@
+/**
+ * @file {{camelCase name}}.mock.ts
+ * @description Sample {{pascalCase name}} fixtures — the SHAPE CONTRACT for this
+ * resource. The schema, service, form, and table are all derived from this real
+ * shape, so capturing it correctly is what keeps getAll() from silently dropping
+ * every row (a schema that doesn't match the API fails per-row safeParse).
+ *
+ * [AI GUARDRAIL DIRECTIVE]
+ * 1. BEFORE editing {{camelCase name}}.schema.ts, capture ONE REAL row from the
+ *    backend and paste it as `{{camelCase name}}Mock` below:
+ *      curl "$NEXT_PUBLIC_API_URL/{{pluralize (kebabCase name)}}" | jq ".data[0]"
+ *    Then make the Zod schema match THESE keys — never invent field names.
+ * 2. Keys MUST match the API response exactly, including snake_case. Optional
+ *    fields the backend may omit should be `.optional()` in the schema.
+ * 3. Reference + fixture ONLY — NOT imported by app runtime (keep it out of
+ *    index.ts). Import directly in tests / Storybook:
+ *      import { {{camelCase name}}Mock } from "@/features/{{camelCase name}}/{{camelCase name}}.mock";
+ */
+import type { {{pascalCase name}} } from "./{{camelCase name}}.schema";
+
+/* ==========================================================================
+ * AI GENERATION ZONE: paste a REAL captured row, then mirror its keys in the
+ * schema. The placeholder below matches the schema's placeholder `name` field.
+ * ========================================================================== */
+export const {{camelCase name}}Mock: {{pascalCase name}} = {
+  id: "00000000-0000-0000-0000-000000000000",
+  name: "Sample {{pascalCase name}}",
+  createdAt: "2026-01-01T00:00:00.000Z",
+};
+/* ===================== END AI GENERATION ZONE ========================== */
+
+export const {{camelCase name}}ListMock: {{pascalCase name}}[] = [{{camelCase name}}Mock];

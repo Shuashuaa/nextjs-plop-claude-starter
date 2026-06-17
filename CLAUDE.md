@@ -15,7 +15,7 @@ Generators (`plopfile.mjs`, templates in `stamps/`):
 
 | Command | Creates |
 |---|---|
-| `npx plop Resource "<Name>"` | `features/<name>/` — schema + service + hooks + index. The service's `getAll` follows the ECV `nextToken` list-pagination cursor until exhausted (bounded by `MAX_LIST_PAGES = 50`) — a single-page fetch would silently cap the UI at the backend's first page. Cursor key adjustable in the `(wiring)` zone. Hook stamps derive single-item identifiers via `singularize` and list identifiers via `pluralize` (`useUser`/`useUsers`, detail key `["user", id]` vs list `["users"]`), so an already-plural feature name (e.g. `users`) can't emit colliding exports. |
+| `npx plop Resource "<Name>"` | `features/<name>/` — schema + service + hooks + index. The service's `getAll` follows the ECV `nextToken` list-pagination cursor until exhausted (bounded by `MAX_LIST_PAGES = 50`) — a single-page fetch would silently cap the UI at the backend's first page. Cursor key adjustable in the `(wiring)` zone. Hook stamps derive single-item identifiers via `singularize` and list identifiers via `pluralize` (`useUser`/`useUsers`, detail key `["user", id]` vs list `["users"]`), so an already-plural feature name (e.g. `users`) can't emit colliding exports. Also emits `<name>.mock.ts` — a sample-row fixture that is the **shape contract**: capture a real backend row into it first, then derive the schema from it (a guessed schema makes `getAll` drop every row via per-row `safeParse`). Reference + test fixture only; not imported by app runtime. |
 | `npx plop Form "<Name>"` | `components/<Name>Form.tsx` |
 | `npx plop Table "<Name>"` | `components/<Name>Table.tsx` — AntD Table, simple display |
 | `npx plop DataTable "<Name>"` | `components/<Name>DataTable.tsx` — AntD Table, sort/filter/paginate |
@@ -26,10 +26,11 @@ Generators (`plopfile.mjs`, templates in `stamps/`):
 
 ### After running a generator
 
-1. **Read** the generated file(s).
-2. Find the `[AI GUARDRAIL DIRECTIVE]` header — it lists what is locked.
-3. Edit **only** inside the `AI GENERATION ZONE` markers, doing each `@AI_TASK`.
-4. **Do not** rename exports, change method/hook signatures, alter query keys, swap the `api` client, or refactor imports — downstream files depend on them.
+1. **Capture the real shape first** (Resource/Feature). Schema, service, form, and table all derive from the backend's actual response — a guessed schema makes `getAll` silently drop every row (per-row `safeParse`). Run `curl "$NEXT_PUBLIC_API_URL/<names>" | jq '.data[0]'`, paste the row into `features/<name>/<name>.mock.ts`, then make the schema match those keys (incl. snake_case).
+2. **Read** the generated file(s).
+3. Find the `[AI GUARDRAIL DIRECTIVE]` header — it lists what is locked.
+4. Edit **only** inside the `AI GENERATION ZONE` markers, doing each `@AI_TASK`.
+5. **Do not** rename exports, change method/hook signatures, alter query keys, swap the `api` client, or refactor imports — downstream files depend on them.
 
 The boilerplate is the contract. Stay inside the zone.
 
