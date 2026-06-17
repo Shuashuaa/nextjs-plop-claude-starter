@@ -52,7 +52,7 @@ export const {{pascalCase name}}Form = ({ onSubmit, defaultValues }: {{pascalCas
       {/* component={false} => no nested <form>; Form is layout/context only. */}
       <Form component={false} layout="vertical">
         {serverError && (
-          <Alert type="error" showIcon message={serverError} className="mb-4" />
+          <Alert type="error" showIcon title={serverError} className="mb-4" />
         )}
 
         {/* ==================================================================

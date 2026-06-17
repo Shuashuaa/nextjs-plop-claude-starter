@@ -80,7 +80,23 @@ export const {{camelCase name}}Service = {
   },
 
   getAll: async (): Promise<{{pascalCase name}}[]> => {
-    return z.array({{pascalCase name}}Schema).parse(await fetchAllListPages());
+    const rows = await fetchAllListPages();
+    const all = z.array({{pascalCase name}}Schema).safeParse(rows);
+    if (all.success) return all.data;
+    // Backend list shape drifted from {{pascalCase name}}Schema. Don't throw a raw
+    // ZodError dump (it floods the console and the error UI) — keep the rows that
+    // parse, drop the rest, and log a concise, non-PII count. Per-row safeParse
+    // still honours rule #2 (always parse, never return raw data).
+    const valid: {{pascalCase name}}[] = [];
+    for (const row of rows) {
+      const parsed = {{pascalCase name}}Schema.safeParse(row);
+      if (parsed.success) valid.push(parsed.data);
+    }
+    console.warn(
+      `[{{camelCase name}}Service.getAll] skipped ${rows.length - valid.length} of ` +
+        `${rows.length} row(s) that did not match {{pascalCase name}}Schema.`,
+    );
+    return valid;
   },
 
   create: async (payload: Create{{pascalCase name}}Input): Promise<{{pascalCase name}}> => {

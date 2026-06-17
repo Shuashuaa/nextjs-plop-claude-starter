@@ -101,11 +101,14 @@ export const {{pascalCase name}}DataTable = ({ onEdit, onDelete }: {{pascalCase 
   }, [{{camelCase (pluralize name)}}, search]);
 
   if (error) {
+    // User-safe message only; the raw error (e.g. a Zod parse dump when the API
+    // shape drifts from the schema) goes to the console, never the UI.
+    console.error("Failed to load {{lowerCase (pluralize name)}}:", error);
     return (
       <Alert
         type="error"
         showIcon
-        message={error instanceof Error ? error.message : "Failed to load"}
+        title="Couldn't load data. Please try again."
       />
     );
   }
