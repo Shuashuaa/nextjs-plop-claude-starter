@@ -17,9 +17,20 @@
  *
  * Format: a present testid must be kebab-case so it stays derivable from the
  * feature name (matches the stamp contract `<name>-field-<key>` etc.).
+ *
+ * EXCEPTION — field key segment: the schema key after `-field-` may be snake_case
+ * so the testid mirrors a snake_case backend column exactly (e.g.
+ * `genai-field-release_year`). This keeps testid === schema key, so the POM's
+ * `field(key)` resolves directly with no key→testid translation. The relaxation is
+ * scoped to that trailing segment ONLY; the rest of the id (and every non-field
+ * testid like `-new-btn` / `-form-submit`) stays strict kebab.
  */
 
 const KEBAB = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+// `<kebab-prefix>-field-<key>` where <key> may be snake_case (mirrors a backend
+// column). Prefix + `-field-` stay kebab; only the trailing key allows underscores.
+const FIELD_TESTID = /^[a-z0-9]+(-[a-z0-9]+)*-field-[a-z0-9]+(_[a-z0-9]+)*$/;
+const isValidTestid = (v) => KEBAB.test(v) || FIELD_TESTID.test(v);
 
 // Form controls (host + AntD). Member forms (Input.Password) handled separately.
 const INPUT_ELEMENTS = new Set([
@@ -102,7 +113,8 @@ export default {
       missing:
         "<{{el}}> is on the E2E contract surface but has no data-testid. Add data-testid=\"<feature>-…\" (or `// eslint-disable-next-line ecv/require-testid -- reason` if intentional).",
       format:
-        'data-testid "{{val}}" must be kebab-case (lowercase, dash-separated): ^[a-z0-9]+(-[a-z0-9]+)*$.',
+        'data-testid "{{val}}" must be kebab-case (lowercase, dash-separated): ^[a-z0-9]+(-[a-z0-9]+)*$. ' +
+        "Exception: the key after `-field-` may be snake_case to mirror a backend column (e.g. <feature>-field-release_year).",
     },
     schema: [],
   },
@@ -121,7 +133,7 @@ export default {
         }
 
         const value = staticAttrValue(testidAttr);
-        if (value !== null && !KEBAB.test(value)) {
+        if (value !== null && !isValidTestid(value)) {
           context.report({ node: testidAttr, messageId: "format", data: { val: value } });
         }
       },
