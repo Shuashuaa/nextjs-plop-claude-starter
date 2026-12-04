@@ -49,7 +49,10 @@ export const api = wretch(API_URL)
         if (error?.status === 401 && typeof window !== "undefined") {
           const hadToken = !!localStorage.getItem("token");
           localStorage.removeItem("token");
-          if (hadToken) window.location.href = "/login";
+          if (hadToken) {
+            // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- Wretch middleware runs outside React (no router); a full reload is intended so cached query data from the expired session is dropped.
+            window.location.href = "/login";
+          }
         }
         throw error;
       }),

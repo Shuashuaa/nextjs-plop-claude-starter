@@ -25,6 +25,7 @@ export const api = wretch(process.env.NEXT_PUBLIC_API_URL ?? "")
     (next) => (url, opts) =>
       next(url, opts).catch((error: { status?: number }) => {
         if (error?.status === 401 && typeof window !== "undefined") {
+          // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- Wretch middleware runs outside React (no router); a full reload is intended so cached query data from the expired session is dropped.
           window.location.href = "/login";
         }
         throw error;

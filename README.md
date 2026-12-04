@@ -56,12 +56,12 @@ Run `npm run plop` (pick interactively) or `npx plop <Generator> "<Name>"`. Exam
 
 | Layer | Tech |
 |---|---|
-| Framework | Next.js 16 (App Router, Turbopack) + React 19 |
+| Framework | Next.js 16.5 (App Router, Turbopack) + React 19.3 |
 | Data fetching | TanStack Query v5 + Wretch |
 | UI components | Ant Design v6 (`antd` + `@ant-design/nextjs-registry`) |
 | Forms | React Hook Form + Zod (AntD inputs via `Controller`) |
 | Styling | Tailwind CSS v4 for layout (`@tailwindcss/postcss`, no config file) |
-| Codegen | Plop + Handlebars |
+| Codegen | Plop + Handlebars (pinned to `^4.7.10` via `overrides` for security fixes) |
 | Auth | AWS Amplify Gen 2 + Cognito (opt-in via `Auth` generator) |
 
 ## Layout
